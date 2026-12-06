@@ -150,3 +150,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .kurumi-profile-art:active img { transform: scale(.985) rotate(-.4deg); }
 }
+
+@media (max-width: 620px) {
+  .kurumi-page .kurumi-gallery-section .scene-gallery {
+    display: block;
+    min-height: 0;
+    padding: 0 4px;
+    margin: 0 0 14px;
+    background: transparent;
+  }
+  .kurumi-page .kurumi-gallery-section .scene-gallery::before { content: none; }
+  .kurumi-page .scene-gallery p { margin: 8px 0 0; }
+}

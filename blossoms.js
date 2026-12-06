@@ -1,9 +1,12 @@
 (() => {
   'use strict';
 
+  if (document.body.dataset.navParent === 'detail') return;
+
   const media = new URL('assets/spring-ink/small/', document.currentScript.src);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 700px)');
+  const home = document.body.classList.contains('home-page');
   const layer = document.createElement('div');
   layer.className = 'blossom-field';
   layer.setAttribute('aria-hidden', 'true');
@@ -149,7 +152,7 @@
       const start = shower ? progress * 102 - 10 : -8;
       const travel = shower ? range(82, 115) : 118;
       const duration = (shower ? range(4600, 6600) : range(17500, 24500)) / (.8 + depth * .45);
-      const opacity = (shower ? .54 : .36) + depth * .38;
+      const opacity = (shower ? .54 : home ? .48 : .36) + depth * .38;
       const frames = Array.from({length: 15}, (_, j) => {
         const t = j / 14;
         const wave = phase + t * tau * 1.55;
@@ -194,7 +197,10 @@
       return;
     }
     const sparse = narrow.matches || navigator.connection?.saveData;
-    if (!layer.querySelector('.blossom-drift')) populate(sparse ? 15 : 30, false);
+    if (!layer.querySelector('.blossom-drift')) {
+      const count = home ? (sparse ? 7 : 13) : (sparse ? 3 : 7);
+      populate(count, false);
+    }
     if (pendingShower) {
       removeAll('.blossom-shower');
       populate(sparse ? 24 : 40, true);

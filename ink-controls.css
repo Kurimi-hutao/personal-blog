@@ -239,8 +239,7 @@ body .comment-more { border:1px solid var(--control-line); border-radius:2px; ba
   body .comment-toolbar :is(#pickCommentImage,#pickCommentFile):hover { border-color:var(--control-seal); color:var(--control-seal); }
 }
 @media(max-width:1080px) {
-  body .site-header .site-nav .nav-primary a::before { content:attr(data-index); display:grid; place-items:center; width:28px; height:32px; flex:0 0 28px; }
-  body .site-header .site-nav .nav-primary a.active::before { content:attr(data-index); background:var(--control-seal); color:var(--ui-on-seal); border-radius:2px 1px 4px 1px; }
+  body .site-header .site-nav .nav-primary a.active { color: var(--control-seal); }
   body .site-header .site-nav .nav-utilities { gap:8px; }
   body .site-header .site-nav .nav-utilities > button { padding:10px 12px; border:1px solid var(--control-line); border-radius:2px; background:var(--control-paper); }
   body .site-search-shell { display:flex; flex-direction:column; padding:20px; }

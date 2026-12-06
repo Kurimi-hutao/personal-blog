@@ -59,3 +59,187 @@ html[data-theme="dark"] .spring-closing img { filter: brightness(.4) saturate(.4
 @media (prefers-reduced-motion: reduce) {
   .spring-foreground { transform: none; transition: none; }
 }
+
+/* The valley sits behind the blossom branch and the foreground rocks. */
+.landscape-weather {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 55% 23%, #e4a27628, transparent 48%);
+}
+.landscape-weather > * { position: absolute; display: block; pointer-events: none; }
+.landscape-disc {
+  top: 22%;
+  left: 54%;
+  width: clamp(46px, 5.2vw, 84px);
+  aspect-ratio: 1;
+  border-radius: 49% 51% 48% 52%;
+  background: #b86149 url('./assets/ink-refinement-20261104/xuan-paper.webp') 42% 53% / 210px;
+  background-blend-mode: multiply;
+  opacity: .72;
+  mask-image: linear-gradient(168deg, #000 14%, #000e 44%, #0007 75%, transparent);
+}
+.landscape-cloud {
+  top: 20%;
+  left: 41%;
+  width: min(46%, 660px);
+  height: 20%;
+  background: url('./assets/spring-ink/mist.webp') center / 100% 100% no-repeat;
+  opacity: .67;
+}
+.landscape-haze {
+  top: 45%;
+  right: -7%;
+  width: 78%;
+  height: 28%;
+  background: url('./assets/spring-ink/mist-ribbon-2.webp') center / 100% 100% no-repeat;
+  opacity: .46;
+}
+.landscape-cloud, .landscape-haze {
+  mask-image: linear-gradient(90deg, transparent, #000 17%, #000 82%, transparent);
+}
+.landscape-birds {
+  top: 32%;
+  left: 43%;
+  width: clamp(86px, 12vw, 182px);
+  fill: #404241;
+}
+.landscape-birds use { transform-box: fill-box; transform-origin: 58% 72%; }
+.landscape-birds g:nth-of-type(2) { opacity: .78; }
+.landscape-birds g:nth-of-type(3) { opacity: .55; }
+.landscape-weather .landscape-reflection { display: none; }
+html[data-theme="dark"] .landscape-weather {
+  background: linear-gradient(180deg, #142d482a, transparent 48%, #152f371e);
+}
+/* The desktop night painting already contains a moon at the head of the reflection. */
+html[data-theme="dark"] .landscape-disc { display: none; }
+html[data-theme="dark"] .landscape-cloud { left: 53%; top: 16%; opacity: .27; }
+html[data-theme="dark"] .landscape-haze { top: 49%; opacity: .21; }
+html[data-theme="dark"] .landscape-birds { fill: #1e2e37; }
+html[data-theme="dark"] .landscape-reflection {
+  display: block;
+  left: 66.7%;
+  top: 74%;
+  width: 16%;
+  transform: translateX(-50%);
+  fill: #ffedbf;
+  opacity: .64;
+}
+.landscape-reflection g { transform-box: fill-box; transform-origin: center; }
+
+/* Let the landscape continue into the margins of the sections below the fold. */
+.home-page .home-paper-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 0 64%, #8ca59924, transparent 39%),
+              radial-gradient(ellipse at 100% 28%, #c6907b20, transparent 35%);
+}
+.home-paper-wash::before, .home-paper-wash::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.home-paper-wash::before {
+  width: min(52vw, 800px);
+  height: 34vh;
+  left: -12%;
+  bottom: -2%;
+  background: url('./assets/spring-ink/closing-landscape.webp') left bottom / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: .27;
+  mask-image: radial-gradient(ellipse at 20% 80%, black 5%, #000b 34%, transparent 72%);
+}
+.home-paper-wash::after {
+  right: -8%;
+  top: 8%;
+  width: min(43vw, 670px);
+  height: 32vh;
+  background: url('./assets/spring-ink/mist-ribbon-2.webp') center / contain no-repeat;
+  mix-blend-mode: multiply;
+  opacity: .23;
+}
+.home-paper-wash .paper-ink-pool {
+  position: absolute;
+  top: 46%;
+  right: -9%;
+  width: clamp(240px, 33vw, 540px);
+  aspect-ratio: 1.6;
+  background: url('./assets/hutao-ink/InkFog_02.webp') center / contain no-repeat;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(90deg, transparent, #000a 46%, black 80%);
+  opacity: .19;
+  transform-origin: 83% 55%;
+}
+html[data-theme="dark"] .paper-ink-pool { filter: invert(.88); mix-blend-mode: screen; opacity: .13; }
+html[data-theme="dark"] .home-paper-wash {
+  background: radial-gradient(ellipse at 5% 80%, #426f713c, transparent 45%),
+              radial-gradient(ellipse at 92% 20%, #44465e43, transparent 42%);
+}
+html[data-theme="dark"] .home-paper-wash::before {
+  background-image: url('./assets/spring-ink/mountains-night.webp');
+  background-position: right bottom;
+  mix-blend-mode: luminosity;
+  opacity: .29;
+}
+html[data-theme="dark"] .home-paper-wash::after { mix-blend-mode: screen; opacity: .12; }
+
+@keyframes valley-cloud { from { transform: translate(-7%, 4%); } to { transform: translate(9%, -5%); } }
+@keyframes valley-haze { from { transform: translate(4%, -4%) scale(.97); } to { transform: translate(-5%, 3%) scale(1.05); } }
+@keyframes ink-on-paper {
+  0% { transform: scale(.7,.78) rotate(-4deg); opacity: .04; }
+  55% { opacity: .19; }
+  100% { transform: scale(1.12,1.04) rotate(2deg); opacity: .08; }
+}
+@keyframes swallow-flight {
+  0% { transform: translate(-8vw, 16px) rotate(-4deg); opacity: 0; }
+  10%, 80% { opacity: .88; }
+  44% { transform: translate(2vw, -5px) rotate(-7deg); }
+  100% { transform: translate(16vw, -30px) rotate(1deg); opacity: 0; }
+}
+@keyframes swallow-wing {
+  0%, 35%, 60%, 100% { transform: scaleY(1); }
+  18% { transform: scaleY(.38); }
+  49% { transform: scaleY(.53); }
+}
+@keyframes water-glint {
+  from { transform: translate(-2px, -1px) scaleX(.76); opacity: .18; }
+  to { transform: translate(4px, 2px) scaleX(1.13); opacity: .9; }
+}
+@media (max-width: 900px) {
+  .landscape-weather { top: calc(66px + env(safe-area-inset-top)); }
+  .landscape-disc { left: 70%; top: 19%; width: 44px; }
+  .landscape-cloud { left: 57%; top: 18%; width: 53%; height: 19%; }
+  .landscape-haze { top: 55%; right: -13%; width: 78%; height: 32%; }
+  .landscape-birds { left: 53%; top: 34%; width: 82px; }
+  html[data-theme="dark"] .landscape-disc {
+    display: block;
+    background-color: #e8dec1;
+    opacity: .93;
+  }
+  html[data-theme="dark"] .landscape-cloud { left: 58%; top: 18%; }
+  html[data-theme="dark"] .landscape-birds { fill: #a2aea4; }
+  html[data-theme="dark"] .landscape-reflection { top: 83%; left: 60%; width: 24%; }
+  .home-paper-wash::before { width: 66vw; height: 19vh; left: -23%; }
+  .home-paper-wash::after { right: -22%; width: 60vw; }
+  .home-paper-wash .paper-ink-pool { right: -38%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landscape-cloud { animation: valley-cloud 15s ease-in-out -4s infinite alternate; }
+  .landscape-haze { animation: valley-haze 19s ease-in-out -8s infinite alternate; }
+  .landscape-birds { animation: swallow-flight 19s linear -5s infinite; }
+  .landscape-birds use { animation: swallow-wing 2.8s ease-in-out infinite; }
+  .landscape-birds g:nth-of-type(2) use { animation-delay: -.8s; }
+  .landscape-birds g:nth-of-type(3) use { animation-delay: -1.7s; }
+  .landscape-reflection g { animation: water-glint 3.4s ease-in-out infinite alternate; }
+  .landscape-reflection g + g { animation-delay: -2.1s; animation-duration: 4.1s; }
+  .home-paper-wash::after { animation: valley-cloud 26s ease-in-out -12s infinite alternate; }
+  .paper-ink-pool { animation: ink-on-paper 18s ease-in-out -8s infinite alternate; }
+  .ink-scene-paused .landscape-weather *,
+  .ink-motion-paused .landscape-weather *,
+  .ink-motion-paused .home-paper-wash::after,
+  .ink-motion-paused .paper-ink-pool { animation-play-state: paused; }
+}

@@ -37,8 +37,6 @@
   .nav-secondary { display: flex; flex-wrap: wrap; column-gap: 26px; row-gap: 0; padding-top: 28px; }
   .site-header .site-nav a { width: auto; min-height: 44px; padding: 0 !important; margin: 0; border: 0; border-radius: 0; background: none; font: 400 13px/1.7 var(--font-body) !important; letter-spacing: 0; justify-content: flex-start; color: var(--ink-soft); }
   .site-header .site-nav .nav-primary a { display: flex !important; align-items: baseline; gap: 25px; min-height: 82px; padding: 18px 0 !important; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 30px !important; letter-spacing: .1em; }
-  .nav-primary a::before { content: attr(data-index); display: inline-block; color: var(--cinnabar); font: 11px/1.7 var(--font-body); letter-spacing: 0; }
-  .nav-primary a::after { content: attr(data-description); display: inline-block; margin-left: auto; color: var(--ink-soft); font: 11px/1.7 var(--font-body); letter-spacing: 0; }
   .site-nav a.active { color: var(--cinnabar) !important; }
   .site-header .site-nav a.active::before { margin-right: 0; width: auto; height: auto; background: none; }
   .site-header .site-nav .nav-secondary a.active::before { display: none; }

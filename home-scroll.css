@@ -1,0 +1,261 @@
+/* The illustrations share the page's paper. Each has its own crop and focal point. */
+.home-page {
+  --desk-scene: url("./assets/home-scroll/articles-writing-desk.webp");
+  --stage-scene: url("./assets/home-scroll/videos-riverside-stage.webp");
+  --river-mist: .52;
+}
+html[data-theme="dark"] .home-page {
+  --desk-scene: url("./assets/visual-refresh/articles-writing-desk-night.webp");
+  --stage-scene: url("./assets/visual-refresh/videos-riverside-stage-night.webp");
+  --river-mist: .22;
+}
+.home-page :is(#articles, #videos) .section-heading {
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-content: start;
+  justify-items: start;
+  gap: 4px;
+  min-height: clamp(132px, 13vw, 184px);
+  padding: 0;
+  margin-bottom: clamp(20px, 3vw, 40px);
+}
+.home-page :is(#articles, #videos) .section-heading > p { margin: 0; text-align: start; }
+.home-page :is(#articles, #videos) .section-heading::after { content: none; }
+.chapter-paint {
+  position: absolute;
+  z-index: -1;
+  inset: -8% 0 -8% 23%;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse 75% 74% at 61% 52%, black 40%, transparent 83%);
+}
+.desk-paint {
+  background: var(--desk-scene) 83% 61% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 30%, black 86%, transparent), linear-gradient(0deg, transparent, black 18%, black 75%, transparent);
+  mask-composite: intersect;
+}
+.stage-paint { background: var(--stage-scene) 94% 58% / cover no-repeat; }
+.stage-paint::after, .home-page .spring-closing::after {
+  content: "";
+  position: absolute;
+  inset: 34% -4% -12%;
+  background: url("./assets/spring-ink/mist-ribbon-1.webp") center / 100% 100% no-repeat;
+  opacity: var(--river-mist);
+  pointer-events: none;
+}
+@media (min-width: 1000px) {
+  .home-page #videos {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 2.75fr);
+    align-items: start;
+    gap: clamp(26px, 3.5vw, 62px);
+    padding-block: 48px 88px;
+  }
+  .home-page #videos .section-heading {
+    align-content: end;
+    min-height: clamp(185px, 18vw, 255px);
+    margin: 0;
+  }
+  .stage-paint {
+    inset: -12px 0 32% -4%;
+    mask-image: radial-gradient(ellipse 76% 76% at 52% 45%, black 39%, transparent 84%);
+  }
+  .home-page #latestVideos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2vw, 32px); }
+  .home-page #latestVideos > a { margin-top: 0; }
+}
+
+/* Display the painted scroll at its natural proportion, including its mounting. */
+.home-page .kurumi-portal {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.65fr);
+  gap: clamp(20px, 4vw, 72px);
+  align-items: center;
+  min-height: 0;
+  padding: clamp(32px, 4vw, 64px) max(24px, calc((100% - 1180px) / 2));
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+}
+.home-page .kurumi-portal::after { content: none; }
+.kurumi-handscroll {
+  grid-area: 1 / 2;
+  width: 100%;
+  aspect-ratio: 1400 / 659;
+  background: url("./assets/ink-scroll.webp") center / contain no-repeat;
+  clip-path: polygon(1.2% 7%, 2% 5%, 5% 5%, 5.8% 7%, 5.8% 10%, 94.2% 10%, 94.5% 6%, 95.6% 5%, 98% 5%, 98.8% 6.5%, 98.8% 93.5%, 97.8% 95%, 95.4% 95%, 94.5% 94%, 94.2% 90%, 5.8% 90%, 5.5% 94%, 4.6% 95%, 2% 95%, 1.2% 93.5%);
+}
+.home-page .kurumi-portal-copy { grid-area: 1 / 1; width: 100%; }
+.home-page .kurumi-portal-copy h2 { color: var(--ink); }
+.home-page .kurumi-portal-copy p:not(.eyebrow) {
+  color: var(--ink-soft);
+  max-width: 23em;
+  margin: 14px 0 20px;
+  font: 16px/1.85 var(--ink-reading);
+}
+html[data-theme="dark"] .kurumi-handscroll { filter: brightness(.83) saturate(.86); }
+
+.home-page #links .station-scene {
+  right: 0;
+  width: min(55%, 610px);
+  mask-image: linear-gradient(0deg, transparent, black 16%);
+}
+.home-page #about {
+  background: radial-gradient(ellipse at 22% 48%, color-mix(in srgb, var(--cinnabar) 8%, transparent), transparent 60%);
+}
+.home-page #about .about-works { position: relative; border-inline-start: 1px solid var(--line); padding-inline-start: 18px; }
+.home-page #about .about-works::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 1px;
+  background: linear-gradient(transparent, var(--journey-red) 18%, var(--journey-red) 75%, transparent);
+  opacity: .55;
+  transform-origin: top;
+}
+.home-page #about .works-log-item { position: relative; border-bottom: 0; }
+.home-page #about .works-log-item::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 1.45em;
+  width: 5px;
+  height: 6px;
+  border-radius: 60% 46% 58% 38%;
+  background: var(--journey-red);
+}
+.home-page #achievements { border-top: 0; }
+.home-page #achievements > summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  padding-inline: clamp(8px, 1vw, 16px);
+  gap: 10px;
+}
+.home-page #achievements > summary > span:first-child { font: 400 clamp(21px, 2.2vw, 29px)/1.5 var(--ink-inscription); }
+.checkin-vignette {
+  justify-self: end;
+  width: min(100%, clamp(100px, 16vw, 210px));
+  height: auto;
+  mask-image: linear-gradient(to left, transparent, black 12%);
+}
+.home-page #message {
+  background-color: var(--paper);
+  background-image: radial-gradient(ellipse at 15% 0, color-mix(in srgb, var(--ink) 5%, transparent), transparent 65%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.home-page #message .message-title {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 18px;
+  text-align: start;
+}
+.home-page #message .message-title::after {
+  content: "";
+  position: static;
+  width: clamp(94px, 14vw, 156px);
+  height: 68px;
+  background: url("./assets/visual-refresh/empty-comments.webp") center / contain no-repeat;
+}
+.home-page #message .message-form :is(input, textarea):focus-visible { border-bottom-color: var(--journey-red); }
+.home-page .spring-closing {
+  display: block;
+  position: relative;
+  height: clamp(145px, 17vw, 250px);
+  overflow: hidden;
+  background: var(--paper);
+}
+.home-page .spring-closing > img { object-fit: cover; object-position: 50% 73%; height: 100%; }
+html[data-theme="dark"] .home-page .spring-closing:not(.has-wuxia-closing) {
+  background: var(--paper) var(--stage-scene) center 68% / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 22%, black 85%, transparent);
+}
+html[data-theme="dark"] .home-page .spring-closing > img { visibility: hidden; }
+
+@media (max-width: 700px) {
+  .home-page :is(#articles, #videos) .section-heading { min-height: 110px; margin-bottom: 18px; }
+  .chapter-paint { inset: -6% -1% -6% 30%; }
+  .home-page .kurumi-portal {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 30px max(20px, 5vw) 36px;
+  }
+  .kurumi-handscroll { grid-area: 1 / 1; }
+  .home-page .kurumi-portal-copy { grid-area: 2 / 1; }
+  .home-page .kurumi-portal-copy p:not(.eyebrow) { max-width: 32em; font-size: 15px; margin: 8px 0 14px; }
+  .home-page #links .station-scene { width: 70%; height: 132px; top: 10px; }
+  .home-page #links .section-heading { padding: 0; padding-right: 30%; min-height: 110px; display: grid; align-content: center; }
+  .home-page #about { padding: 44px max(20px, 5vw); }
+  .home-page #about .wuxia-about { position: absolute; right: max(18px, 5vw); top: 92px; width: 96px; }
+  .home-page #about:has(.wuxia-about) .about-lead { min-height: 82px; padding-right: 104px; }
+  .home-page #about .about-copy h2 { font-size: clamp(23px, 6.4vw, 32px); }
+  .home-page #message .message-title::after { height: 52px; }
+  .home-page .spring-closing.has-wuxia-closing { height: 140px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.ink-motion-paused) .stage-paint::after,
+  html:not(.ink-motion-paused) .home-page .spring-closing::after {
+    animation: chapter-river-mist 13s ease-in-out infinite alternate;
+  }
+  .ink-scene-paused .stage-paint::after, .home-page .spring-closing.ink-scene-paused::after { animation-play-state: paused !important; }
+  @supports (animation-timeline: view()) {
+    html:not(.ink-motion-paused) :is(.desk-paint, .kurumi-handscroll, .station-scene, .checkin-vignette) {
+      animation: chapter-ink-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    html:not(.ink-motion-paused) .kurumi-handscroll {
+      mask-image: linear-gradient(105deg, black 42%, transparent 58%);
+      mask-size: 250% 100%;
+      animation-name: handscroll-unroll;
+    }
+    html:not(.ink-motion-paused) .home-page #about .about-works::before {
+      animation: trace-journey linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes chapter-river-mist { from { transform: translateX(-3%) scaleX(1.04); } to { transform: translateX(3%) scaleX(1.1); } }
+@keyframes chapter-ink-settle { from { opacity: .55; translate: 0 9px; } to { opacity: 1; translate: 0 0; } }
+@keyframes handscroll-unroll { from { mask-position: 82% 0; } to { mask-position: 0 0; } }
+@keyframes trace-journey { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Paint remains on the page when visitors pause the falling petals. */
+.home-page #articles .section-heading::before {
+  content: "";
+  position: absolute;
+  inset: -12% 0 auto auto;
+  width: clamp(100px, 18vw, 232px);
+  aspect-ratio: 253 / 165;
+  background: url("./assets/home-scroll/peach-sprig.webp") right top / contain no-repeat;
+  transform: scaleY(-1);
+  mask-image: linear-gradient(to left, transparent, black 9%);
+  pointer-events: none;
+}
+.home-page .spring-closing::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -9% 0 auto auto;
+  width: clamp(128px, 22vw, 340px);
+  aspect-ratio: 2;
+  background: url("./assets/mobile-botanicals/peach-branch-ink.webp") right top / contain no-repeat;
+  pointer-events: none;
+}
+html[data-theme="dark"] .home-page :is(.spring-branch, .mobile-peach-branch) { filter: brightness(1.06) saturate(1.08); }
+@media (max-width: 1080px) {
+  .home-page .hero .hero-secondary-actions {
+    display: flex;
+    margin-top: 2px;
+    gap: 18px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1080px) {
+  .home-page .hero .spring-scene { display: block; top: 66px; }
+  .home-page .hero .spring-scene :is(.spring-mist, .spring-foreground) { display: none; }
+  .home-page .hero .spring-branch { width: 42%; }
+}

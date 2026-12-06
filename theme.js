@@ -76,11 +76,9 @@
     const primary = document.createElement('div'); primary.className = 'nav-primary';
     const secondary = document.createElement('div'); secondary.className = 'nav-secondary';
     const mainPages = ['articles', 'works', 'videos'];
-    mainPages.forEach((page, i) => {
+    mainPages.forEach(page => {
       const link = navigation.querySelector(`[data-nav-page="${page}"]`);
       if (!link) return;
-      link.dataset.index = `0${i + 1}`;
-      link.dataset.description = ['随笔与记录', '所做与所爱', '流动的片刻'][i];
       primary.append(link);
     });
     navigation.querySelectorAll(':scope > a').forEach(link => secondary.append(link));

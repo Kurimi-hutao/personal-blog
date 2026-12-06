@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#f2eadf"/>
+  <g fill="#342f2b" font-family="Microsoft YaHei,sans-serif">
+    <text x="43" y="76" font-size="38">调用时间线</text>
+    <g stroke="#cec1ad" fill="none" stroke-dasharray="3 6">
+      <path d="M176 118v163m104-163v163m105-163v163m105-163v163m104-163v163"/>
+    </g>
+    <g font-size="22"><text x="44" y="153">智能体</text><text x="58" y="204">模型</text><text x="72" y="255">工具</text></g>
+    <path d="M176 134h418v23H176z" fill="#424e51"/>
+    <path d="M191 185h122v23H191z M450 185h133v23H450z" fill="#9c604b"/>
+    <path d="M323 236h112v23H323z" fill="#71877c"/>
+    <path d="M176 285h417" stroke="#81776a"/>
+    <text x="594" y="315" text-anchor="end" font-size="19">时间 →</text>
+  </g>
+</svg>

@@ -151,3 +151,39 @@
  .pet-page .daily-task-list em { grid-column:3; }
  .pet-page .task-icon { grid-row:1; }
 }
+
+.pet-page .room-settings > summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--hud-ink);
+  cursor: pointer;
+  white-space: nowrap;
+  list-style: none;
+}
+.room-settings > summary::-webkit-details-marker { display: none; }
+.room-settings > summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.room-settings[open] > summary::after { transform: rotate(225deg); }
+.pet-page .room-settings .switch-row {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  width: min(100%, 420px);
+  padding: 8px;
+  background: var(--hud-paper);
+  border: 1px solid var(--hud-line);
+}
+@media (max-width: 900px) {
+  .pet-page .game-topbar { display: flex; min-height: 60px; }
+  .pet-page .game-topbar .profile-row { flex: 1; min-width: 0; grid-template-columns: 36px minmax(0,1fr) auto; }
+  .pet-page .status-card { top: 84px; }
+}

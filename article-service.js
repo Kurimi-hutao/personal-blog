@@ -80,7 +80,17 @@
     return { url: 'data:image/svg+xml,' + encodeURIComponent(art), type: 'image/svg+xml' };
   }
 
+  const lessonIllustrations = {
+    'quantum-mechanics-lesson-023': 'bell-pair',
+    'ai-from-zero-lesson-047': 'agent-workflow',
+    'ai-from-zero-lesson-048': 'agent-trace',
+    'ai-from-zero-lesson-049': 'context-window',
+  };
+
   function fallbackCover(article) {
+    if (Object.hasOwn(lessonIllustrations, article.slug)) {
+      return { url: new URL('assets/article-covers/' + lessonIllustrations[article.slug] + '.svg', coverBase).href, type: 'image/svg+xml' };
+    }
     const lesson = lessonNumber(article);
     if (lesson !== null) return lessonCover(lesson);
     // A distributed choice tied to the article: filtering and revisiting never shuffle it.

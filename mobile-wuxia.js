@@ -86,14 +86,12 @@
   function reconcile() {
     if (!compact.matches) { remove(); return; }
     if (scenes.size) { refresh(); return; }
-    const chapter = document.querySelector('[data-page="articles"] .scene-banner,.works-page .scene-banner');
-    if (chapter) { chapter.classList.add('wuxia-chapter'); mount(chapter, document.body.dataset.page === 'works' ? 'parasol-hero' : 'reading', 'chapter'); }
+    const chapter = document.querySelector('[data-page="articles"] .scene-banner');
+    if (chapter) { chapter.classList.add('wuxia-chapter'); mount(chapter, 'reading', 'chapter'); }
     const portrait = document.querySelector('.home-page .portrait-panel');
     if (portrait) { portrait.classList.add('wuxia-about'); mount(portrait, 'peeking', 'portrait'); }
     const station = document.querySelector('#links .section-heading');
     if (station) { station.classList.add('wuxia-station'); mount(station, 'parasol', 'umbrella'); }
-    const checkin = document.querySelector('.achievement-copy');
-    if (checkin) { checkin.classList.add('wuxia-checkin'); mount(checkin, 'prayer', 'prayer'); }
     const checkinButton = document.querySelector('#checkinButton');
     if (checkinButton) mount(checkinButton, 'seal', 'seal');
     const footer = document.querySelector('body > footer');

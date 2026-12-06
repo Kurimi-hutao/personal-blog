@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="虎桃不会振刀 RSS" href="./rss.xml" />
     <title>虎桃不会振刀 | 一卷桃花江湖</title>
-    <link rel="stylesheet" href="./page-index.bundle.css?v=3c55dbd34a0e" />
+    <link rel="stylesheet" href="./page-index.bundle.css?v=8a93e5cd29bd" />
     <script defer src="./site-footer.js?v=20261007-1"></script>
       <link rel="icon" href="./assets/visual-refresh/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/visual-refresh/favicon-32.png" />
@@ -19,11 +19,7 @@
   <body class="home-page" data-page="home">
     <script defer src="./lottie-core.js?v=20261105-ink"></script>
     <div class="paper-noise" aria-hidden="true"></div>
-    <div class="ink-atmosphere" aria-hidden="true">
-      <span class="ink-drift ink-drift-one"></span>
-      <span class="ink-drift ink-drift-two"></span>
-      <span class="ink-drift ink-drift-three"></span>
-    </div>
+    <div class="home-paper-wash" aria-hidden="true"><span class="paper-ink-pool"></span></div>
     <div class="petal-field" id="petalField" aria-hidden="true"></div>
     <div class="ink-cursor" aria-hidden="true">
       <span class="ink-cursor-ring"></span>
@@ -57,6 +53,23 @@
           <img class="hero-art" src="./assets/spring-ink/mountains.webp" alt="桃色远山与水墨江湖" width="1672" height="941" fetchpriority="high" />
         </picture>
         <div class="spring-night" aria-hidden="true"></div>
+        <div class="landscape-weather" aria-hidden="true">
+          <span class="landscape-disc"></span>
+          <span class="landscape-cloud"></span>
+          <svg class="landscape-birds" viewBox="0 0 150 64" focusable="false">
+            <defs>
+              <path id="swallow-in-flight" d="M1 4Q10 3 17 12Q19 6 30 2Q24 7 20 13L23 14L20 15L18 17L14 20L16 15Q10 9 1 4Z"/>
+            </defs>
+            <g transform="translate(86 3) rotate(-9)"><use href="#swallow-in-flight"/></g>
+            <g transform="translate(51 24) scale(.72) rotate(8)"><use href="#swallow-in-flight"/></g>
+            <g transform="translate(16 20) scale(.47)"><use href="#swallow-in-flight"/></g>
+          </svg>
+          <span class="landscape-haze"></span>
+          <svg class="landscape-reflection" viewBox="0 0 160 68" focusable="false">
+            <g><path d="M61 6q13-2 37 0q-14 2-37 0ZM48 23q22-3 51-1q-20 3-51 1ZM93 36q19-2 28 0q-13 2-28 0ZM35 51q27-4 52-2q-26 4-52 2Z"/></g>
+            <g><path d="M81 14q14-2 28 0q-12 2-28 0ZM58 32q15-2 35 0q-19 2-35 0ZM60 43q21-2 41 0q-16 2-41 0ZM87 60q18-3 44-1q-19 3-44 1Z"/></g>
+          </svg>
+        </div>
         <div class="spring-scene" aria-hidden="true">
           <picture><source media="(min-width: 901px)" srcset="./assets/spring-ink/mist.webp" /><img class="spring-mist" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1672" height="941" /></picture>
           <picture><source media="(min-width: 901px)" srcset="./assets/spring-ink/branch.webp" /><img class="spring-branch" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1672" height="941" /></picture>
@@ -82,10 +95,11 @@
 
       <section class="section articles-section" id="articles">
         <div class="section-heading reveal">
+          <span class="chapter-paint desk-paint" aria-hidden="true"></span>
 
-          <div><p class="eyebrow">Latest Articles</p><h2>最新文章</h2></div>
+          <div><h2>最新文章</h2></div>
 
-          <p>新写下的两卷文字，<br /><a class="section-heading-link" href="./articles.html">查看全部文章 →</a></p>
+          <p><a class="section-heading-link" href="./articles.html">查看全部文章 →</a></p>
 
         </div>
         <div class="article-grid" id="latestArticles" aria-live="polite">
@@ -112,6 +126,7 @@
 
       <section class="section home-videos-section" id="videos">
         <div class="section-heading reveal">
+          <span class="chapter-paint stage-paint" aria-hidden="true"></span>
           <div><h2>最新视频</h2></div>
           <p><a class="section-heading-link" href="./videos.html">查看全部视频 →</a></p>
         </div>
@@ -138,6 +153,7 @@
 
 
       <section class="kurumi-portal reveal" aria-labelledby="kurumiPortalTitle">
+        <div class="kurumi-handscroll" aria-hidden="true"></div>
         <div class="kurumi-portal-copy">
           <h2 id="kurumiPortalTitle">胡桃绘卷</h2>
           <p>日轮之花，天才阴阳师。她的故事与水墨画卷，已收进一处独立天地。</p>
@@ -157,10 +173,9 @@
         <div class="station-favorites" id="stationFavorites" aria-label="常用入口"></div>
         <div class="links-collapsible" id="linksCollapsible" hidden>
         <details class="friend-group">
-          <summary class="friend-group-heading">
-            <img class="station-category-art" src="./assets/journey-ink/small/d1-station-category-video.webp" srcset="./assets/journey-ink/small/d1-station-category-video.webp 112w, ./assets/journey-ink/d1-station-category-video.webp 384w" sizes="72px" alt="" width="72" height="72" loading="lazy" />
-            <div><span>01</span><h3>视频平台</h3></div>
-            <span><span class="station-fan" aria-hidden="true"><i style="--rib:-2"></i><i style="--rib:-1"></i><i style="--rib:0"></i><i style="--rib:1"></i><i style="--rib:2"></i></span><span class="station-group-note">8 处 · 展开</span></span>
+          <summary class="station-summary">
+            <h3>视频平台</h3><span class="station-count">8 处</span>
+            <span class="station-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </summary>
           <div class="friend-grid">
             <a class="friend-card" style="--brand:#00aeec" href="https://space.bilibili.com/432932431" target="_blank" rel="noopener noreferrer">
@@ -199,10 +214,9 @@
         </details>
 
         <details class="friend-group">
-          <summary class="friend-group-heading">
-            <img class="station-category-art" src="./assets/journey-ink/small/d2-station-category-tools.webp" srcset="./assets/journey-ink/small/d2-station-category-tools.webp 112w, ./assets/journey-ink/d2-station-category-tools.webp 384w" sizes="72px" alt="" width="72" height="72" loading="lazy" />
-            <div><span>02</span><h3>AI 工具</h3></div>
-            <span><span class="station-fan" aria-hidden="true"><i style="--rib:-2"></i><i style="--rib:-1"></i><i style="--rib:0"></i><i style="--rib:1"></i><i style="--rib:2"></i></span><span class="station-group-note">7 处 · 展开</span></span>
+          <summary class="station-summary">
+            <h3>AI 工具</h3><span class="station-count">7 处</span>
+            <span class="station-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </summary>
           <div class="friend-grid">
             <a class="friend-card" style="--brand:#10a37f" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
@@ -237,10 +251,9 @@
         </details>
 
         <details class="friend-group">
-          <summary class="friend-group-heading">
-            <img class="station-category-art" src="./assets/journey-ink/small/d3-station-category-creation.webp" srcset="./assets/journey-ink/small/d3-station-category-creation.webp 112w, ./assets/journey-ink/d3-station-category-creation.webp 384w" sizes="72px" alt="" width="72" height="72" loading="lazy" />
-            <div><span>03</span><h3>AI 音视频创作</h3></div>
-            <span><span class="station-fan" aria-hidden="true"><i style="--rib:-2"></i><i style="--rib:-1"></i><i style="--rib:0"></i><i style="--rib:1"></i><i style="--rib:2"></i></span><span class="station-group-note">4 处 · 展开</span></span>
+          <summary class="station-summary">
+            <h3>AI 音视频创作</h3><span class="station-count">4 处</span>
+            <span class="station-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           </summary>
           <div class="friend-grid">
             <a class="friend-card" style="--brand:#6c55ff" href="https://kling.ai/" target="_blank" rel="noopener noreferrer">
@@ -261,22 +274,19 @@
             </a>
           </div>
         </details>
-        <button class="station-collapse" id="linksCollapseBottom" type="button">收起分类入口 ↑</button>
+        <button class="station-collapse" id="linksCollapseBottom" type="button">收起分类 ↑</button>
         </div>
-        <button class="links-toggle reveal" id="linksToggle" type="button" aria-expanded="false" aria-controls="linksCollapsible">按分类找去处 ↓</button>
+        <button class="links-toggle reveal" id="linksToggle" type="button" aria-expanded="false" aria-controls="linksCollapsible">浏览全部分类 ↓</button>
       </section>
 
       <section class="about-section" id="about">
-        <div class="ink-cloud cloud-one" aria-hidden="true"></div><div class="ink-cloud cloud-two" aria-hidden="true"></div>
         <div class="portrait-panel reveal">
           <div class="portrait-frame"><img src="./assets/kurumi-portrait-red-moon.webp" alt="胡桃朱月水墨肖像" loading="lazy" decoding="async" fetchpriority="low" /></div>
           <span class="portrait-seal">不振</span>
         </div>
         <div class="about-copy reveal"><h2>在下，虎桃不会振刀</h2>
           <p class="about-lead">不会振刀，偶尔写代码，也把喜欢的东西做成网页。</p>
-          <p>喜欢土御门胡桃，也喜欢春桃笑。这里收藏游戏中的片刻、生活里的微光，以及一些没来得及说完的话。胜负交给下一局，故事留在这一页。</p>
           <div class="traits" aria-label="个人标签"><span>永劫无间</span><span>土御门胡桃</span><span>水墨创作</span></div>
-          <blockquote>“刀未必接得住，桃花总能接住。”</blockquote>
           <ol class="about-works" aria-label="创作足迹">
             <li class="works-log-item"><time datetime="2026-06">2026 · 六月</time><span><a href="./pet.html">桌宠小屋</a> · 用 Live2D 和 PixiJS 给小桃安了个家。</span></li>
             <li class="works-log-item"><time datetime="2026-09-22">2026 · 九月</time><span><a href="./next-generation-letter/">下一代，来信了</a> · 用 GSAP 展开一封写给红岩英烈的回信。</span></li>
@@ -286,32 +296,30 @@
       </section>
 
       <details class="achievement-section" id="achievements">
-        <summary><span>桃林签到</span><span>到访足迹与江湖成就</span></summary>
+        <summary><span>桃林签到</span><img class="checkin-vignette" src="./assets/mobile-botanicals/peach-branch-ink.webp" alt="" width="1040" height="520" loading="lazy" /><span>签到记录</span></summary>
         <div class="achievement-layout">
-        <div class="achievement-copy reveal">
-          <h2>今日到访</h2>
-          <p>每日来桃林留下一枚脚印，连续签到可以解锁新的江湖称号。</p>
-          <button class="ink-button" id="checkinButton" type="button">今日签到</button>
-          <p class="achievement-status" id="achievementStatus" role="status">正在查看你的江湖履历……</p>
-          <ol class="checkin-trail" id="checkinTrail" aria-label="连续七日足迹"></ol>
-        </div>
-        <div class="achievement-cards reveal" id="achievementCards">
-          <article><img src="./assets/journey-ink/small/a1-achievement-first-steps.webp" srcset="./assets/journey-ink/small/a1-achievement-first-steps.webp 96w, ./assets/journey-ink/a1-achievement-first-steps.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>初入江湖</strong><span>完成首次签到</span><small class="achievement-progress">尚未解锁 · 0 / 1 天</small></div></article>
-          <article><img src="./assets/journey-ink/small/a2-achievement-peach-regular.webp" srcset="./assets/journey-ink/small/a2-achievement-peach-regular.webp 96w, ./assets/journey-ink/a2-achievement-peach-regular.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>桃林常客</strong><span>连续签到 3 天</span><small class="achievement-progress">尚未解锁 · 0 / 3 天</small></div></article>
-          <article><img src="./assets/journey-ink/small/a3-achievement-weathered-traveler.webp" srcset="./assets/journey-ink/small/a3-achievement-weathered-traveler.webp 96w, ./assets/journey-ink/a3-achievement-weathered-traveler.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>风雨故人</strong><span>累计签到 7 天</span><small class="achievement-progress">尚未解锁 · 0 / 7 天</small></div></article>
-        </div>
+          <div class="achievement-copy reveal">
+            <button class="ink-button" id="checkinButton" type="button">今日签到</button>
+            <p class="achievement-status" id="achievementStatus" role="status">正在读取签到记录……</p>
+          </div>
+          <details class="checkin-records">
+            <summary>查看成就</summary>
+            <ol class="checkin-trail" id="checkinTrail" aria-label="连续七日足迹"></ol>
+            <div class="achievement-cards" id="achievementCards">
+              <article><img src="./assets/journey-ink/small/a1-achievement-first-steps.webp" srcset="./assets/journey-ink/small/a1-achievement-first-steps.webp 96w, ./assets/journey-ink/a1-achievement-first-steps.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>初入江湖</strong><span>完成首次签到</span><small class="achievement-progress">尚未解锁 · 0 / 1 天</small></div></article>
+              <article><img src="./assets/journey-ink/small/a2-achievement-peach-regular.webp" srcset="./assets/journey-ink/small/a2-achievement-peach-regular.webp 96w, ./assets/journey-ink/a2-achievement-peach-regular.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>桃林常客</strong><span>连续签到 3 天</span><small class="achievement-progress">尚未解锁 · 0 / 3 天</small></div></article>
+              <article><img src="./assets/journey-ink/small/a3-achievement-weathered-traveler.webp" srcset="./assets/journey-ink/small/a3-achievement-weathered-traveler.webp 96w, ./assets/journey-ink/a3-achievement-weathered-traveler.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>风雨故人</strong><span>累计签到 7 天</span><small class="achievement-progress">尚未解锁 · 0 / 7 天</small></div></article>
+            </div>
+          </details>
         </div>
       </details>
 
       <section class="message-section" id="message">
         <div class="message-inner reveal">
-          <h2 class="message-title" aria-label="雁过留声，侠过留墨">
-            <span class="message-title-line">雁过留声</span><span class="message-title-separator" aria-hidden="true">，</span><span class="message-title-line">侠过留墨</span>
-          </h2>
-          <p>留下一句话，等下一阵江湖风吹来时，我会看见。</p>
+          <h2 class="message-title">留言</h2>
           <form class="message-form" id="messageForm">
-            <label><span>江湖名号</span><input type="text" name="name" maxlength="40" placeholder="如何称呼阁下" required /></label>
-            <label><span>只言片语</span><textarea name="message" rows="3" maxlength="500" placeholder="落笔于此……" required></textarea></label>
+            <label><span>怎么称呼你</span><input type="text" name="name" maxlength="40" autocomplete="nickname" required /></label>
+            <label><span>想说的话</span><textarea name="message" rows="3" maxlength="500" required></textarea></label>
             <button class="seal-button" type="submit">落印</button>
           </form>
           <p class="form-note" id="formNote" role="status"></p>
@@ -363,19 +371,19 @@
     <script defer src="./assets/vendor/supabase/supabase-2.108.2.js"></script>
     <script defer src="./supabase-config.js"></script>
     <script type="application/json" id="homeFeedSnapshot">{"savedAt":1794553978874,"article":[{"id":"1805a430-8e4d-4b21-bd82-a119da5dca79","title":"第1课：波粒二象性——微观粒子为什么也像波？","slug":"quantum-mechanics-lesson-001","excerpt":"从电子双缝实验和德布罗意关系理解量子世界的波粒二象性。","category":"物理","published_at":"2026-11-13T14:56:28.289842+08:00","view_count":0},{"id":"227da608-4ecb-4e70-975c-9688e3a8bed6","title":"第27课｜RLHF 与 DPO：怎样让模型更符合人类偏好？","slug":"ai-from-zero-lesson-027","excerpt":"本课从物理模型的目标函数出发，讲解监督微调、RLHF 奖励模型与 KL 约束、DPO 直接偏好优化的机制和公式，并通过可运行的 Python 示例比较偏好损失，讨论真实性与讨好式回答之间的冲突。","category":"AI 学习","published_at":"2026-11-13T12:57:06.228014+08:00","view_count":0}],"video":[{"id":"218e74c2-4b02-45a0-af76-6a4b6d2ee92c","title":"Isaac Newton","slug":"isaac-newton-bilibili-video","excerpt":"","category":"视频","published_at":"2026-10-19T17:44:36.277722+08:00","view_count":8,"video_url":"https://www.bilibili.com/video/BV1V2J16ME7Z/","video_poster":"https://uhcmzlhzrgyjnvqnnpss.supabase.co/storage/v1/object/public/article-attachments/bilibili-covers/BV1V2J16ME7Z.jpg"},{"id":"7b87eeee-fb58-4bc2-9b2b-ca802bdeef22","title":"IceCube","slug":"icecube-bilibili-video","excerpt":"《IceCube》视频作品，由哔哩哔哩提供在线播放。","category":"视频","published_at":"2026-10-19T14:12:56.560489+08:00","view_count":8,"video_url":"https://www.bilibili.com/video/BV1Urp26gEky/","video_poster":"https://uhcmzlhzrgyjnvqnnpss.supabase.co/storage/v1/object/public/article-attachments/bilibili-covers/BV1Urp26gEky-canonical-20261019.jpg"}]}</script>
-    <script defer src="./article-service.js?v=20261119-course-art"></script>
+    <script defer src="./article-service.js?v=20261206-ink"></script>
     <script defer src="./ink-assets.js?v=20261119-video-covers"></script>
     <script defer src="./content-cache.js?v=20261015"></script>
     <script defer src="./works-data.js?v=20261019-perf-1"></script>
-    <script defer src="./theme.js?v=20261128-fonts"></script>
-    <script defer src="./motion-core.js?v=20261105-controls"></script>
-    <script defer src="./blossoms.js?v=20261127"></script>
+    <script defer src="./theme.js?v=20261206-ink"></script>
+    <script defer src="./motion-core.js?v=20261206-scenes"></script>
+    <script defer src="./blossoms.js?v=20261206-peach"></script>
     <script defer src="./ink-particles.js?v=20261127"></script>
-    <script defer src="./script.js?v=20261127-petals"></script>
+    <script defer src="./script.js?v=20261206-ink"></script>
     <script defer src="./motion-home.js?v=20261008-visual"></script>
     <script defer src="./mobile-interactions.js?v=20261015-assets-4"></script>
     <script defer src="./mobile-botanicals.js?v=20261019-ink"></script>
-    <script defer src="./mobile-wuxia.js?v=20261019-clarity"></script>
+    <script defer src="./mobile-wuxia.js?v=20261206-ink"></script>
     <script defer src="./article-presentation.js?v=20261111-stagger"></script>
   </body>
 </html>

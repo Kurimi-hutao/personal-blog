@@ -11,14 +11,52 @@ html[data-theme="dark"] { --journey-red: #df9d8a; }
 .home-page #links .links-collapsible { grid-row: 4; margin-top: 28px; }
 .home-page #links .links-collapsible[hidden] { display: none; }
 .home-page #links .friend-group { margin: 0; padding: 0 0 4px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
-.home-page #links .friend-group-heading { display: grid; grid-template-columns: 76px minmax(0,1fr) auto; align-items: center; gap: 16px; margin: 0; padding: 14px 0; min-height: 100px; cursor: pointer; list-style: none; }
-.friend-group-heading::-webkit-details-marker { display: none; }
-.home-page #links .friend-group-heading > div { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
-.home-page #links .friend-group-heading h3 { font: 400 clamp(22px,2.2vw,30px)/1.4 var(--brush); margin: 0; }
-.station-category-art { width: 72px; height: 72px; object-fit: contain; }
-.home-page #links .friend-group-heading .station-group-note { color: var(--ink-soft); font: 12px var(--font-body); white-space: nowrap; }
+.home-page #links .station-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px auto;
+  grid-template-areas: "title fan count";
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 20px;
+  list-style: none;
+  cursor: pointer;
+}
+.station-summary::-webkit-details-marker { display: none; }
+.station-summary h3 { grid-area: title; margin: 0; font: 500 clamp(19px, 2vw, 24px)/1.45 var(--font-heading); }
+.station-summary .station-count { grid-area: count; white-space: nowrap; color: var(--ink-soft); font: 14px/1.4 var(--font-body); font-variant-numeric: tabular-nums; }
+.station-fan {
+  grid-area: fan;
+  position: relative;
+  width: 30px;
+  height: 22px;
+  justify-self: center;
+  color: var(--journey-red);
+  --fan-step: 14deg;
+}
+.station-fan i {
+  position: absolute;
+  left: 11px;
+  bottom: 1px;
+  width: 8px;
+  height: 18px;
+  background: linear-gradient(90deg, currentColor, color-mix(in srgb, currentColor 50%, var(--paper)) 70%, currentColor);
+  clip-path: polygon(0 3%, 90% 0, 100% 8%, 56% 100%, 42% 100%);
+  transform-origin: 50% 94%;
+  transform: rotate(calc(var(--rib) * var(--fan-step)));
+}
+.station-fan i:nth-child(1) { --rib: -2; }
+.station-fan i:nth-child(2) { --rib: -1; }
+.station-fan i:nth-child(3) { --rib: 0; }
+.station-fan i:nth-child(4) { --rib: 1; }
+.station-fan i:nth-child(5) { --rib: 2; }
+.friend-group[open] > .station-summary .station-fan { --fan-step: 27deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .station-fan i { transition: transform 240ms ease-out; }
+}
+.station-summary:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: -2px; }
 .station-collapse { display: block; min-height: 44px; margin: 22px auto 0; padding: 8px 12px; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); font: 14px var(--font-body); cursor: pointer; }
-.home-page #links .friend-card { gap: 12px; min-width: 0; color: var(--ink); }
+.home-page #links .friend-card { padding-inline: 20px; gap: 12px; min-width: 0; color: var(--ink); }
 .home-page #links .friend-card strong { font: 500 14px var(--font-body); }
 .home-page #links .friend-card small { font-size: 12px; color: var(--ink-soft); }
 .home-page #links .friend-logo { width: 42px; height: 42px; border-radius: 4px; background: #fff; }
@@ -35,8 +73,10 @@ html[data-theme="dark"] { --journey-red: #df9d8a; }
 .achievement-section > summary > span:first-child::before { content: '+'; display: inline-block; width: 24px; color: var(--cinnabar); font: 20px var(--font-body); }
 .achievement-section[open] > summary > span:first-child::before { content: '−'; }
 .achievement-section > summary > span:last-child { font-size: 13px; color: var(--ink-soft); }
-.achievement-layout { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 48px; align-items: center; padding: 20px 0; }
+.achievement-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; align-items: start; padding: 20px 0; }
 .home-page .achievement-copy { padding-top: 0; }
+.checkin-records { max-width: 36rem; }
+.checkin-records > summary { width: fit-content; padding: 10px 0; min-height: 44px; color: var(--ink-soft); cursor: pointer; }
 .home-page .achievement-copy h2 { font: 400 32px/1.4 var(--font-heading); }
 .home-page .achievement-copy p { color: var(--ink-soft); line-height: 1.9; }
 .home-page #checkinButton { min-height: 48px; padding: 12px 22px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); box-shadow: none; }
@@ -169,12 +209,6 @@ html[data-theme="dark"] .achievement-cards article:not(.unlocked) > img { filter
   .home-page #links .links-toggle { grid-row: 3; }
   .station-favorites { grid-row: 4; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; margin-top: 0; }
   .home-page #links .links-collapsible { grid-row: 5; margin-top: 8px; }
-  .home-page #links .friend-group-heading { grid-template-columns: 54px minmax(0,1fr) auto; gap: 10px; min-height: 82px; }
-  .station-category-art { width: 54px; height: 54px; }
-  .home-page #links .friend-group-heading > div { gap: 8px; }
-  .home-page #links .friend-group-heading h3 { font-size: 21px; }
-  .home-page #links .friend-group-heading > div > span { display: none; }
-  .home-page #links .friend-group-heading .station-group-note { font-size: 11px; }
   .home-page #links .friend-grid { grid-template-columns: 1fr; }
   .home-page #links .station-favorites .friend-card { grid-template-columns: 36px minmax(0,1fr) 10px; min-height: 64px; gap: 8px; }
   .home-page #links .station-favorites .friend-logo { width: 34px; height: 34px; }

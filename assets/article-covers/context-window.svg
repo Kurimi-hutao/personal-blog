@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#223f3b"/>
+  <g font-family="Microsoft YaHei,sans-serif" fill="#f3ecd8">
+    <text x="44" y="78" font-size="37">上下文窗口</text>
+    <path d="M46 152v-12h548v12" fill="none" stroke="#c4c6ac" stroke-width="2"/>
+    <path d="M46 172h79v48H46z" fill="#d5bf8f"/>
+    <path d="M129 172h179v48H129z" fill="#98b09b"/>
+    <path d="M312 172h103v48H312z" fill="#cd8e77"/>
+    <path d="M419 172h175v48H419z" fill="none" stroke="#e2d7b7" stroke-dasharray="5 5"/>
+    <g font-size="20" text-anchor="middle">
+      <text x="85" y="252">系统指令</text><text x="218" y="252">对话历史</text>
+      <text x="364" y="252">本轮输入</text><text x="507" y="252">预留输出</text>
+    </g>
+  </g>
+</svg>

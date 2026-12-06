@@ -329,7 +329,7 @@ async function setupAchievements() {
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem("hutao-achievement-state") || "null"); } catch {}
   renderAchievements(cached);
-  if (!cached) document.querySelector("#achievementStatus").textContent = "尚未签到，今天就从第一步开始。";
+  if (!cached) document.querySelector("#achievementStatus").textContent = "还没有签到记录。";
   if (articleService.checkedInToday()) {
     button.textContent = "查看今日运势";
   }
@@ -416,7 +416,7 @@ function renderGuestbook(messages) {
   const list = document.querySelector("#guestbookList");
   list.replaceChildren();
   if (!messages.length && window.InkAssets) {
-    InkAssets.state(list, { kind: 'comments', title: '纸墨已备，等你留一笔', detail: '这里还没有留言，写下第一句江湖问候吧。' });
+    InkAssets.state(list, { kind: 'comments', title: '还没有留言', detail: '' });
     return;
   }
   messages.forEach((message) => {
@@ -556,12 +556,9 @@ function setupLinksToggle() {
     image.addEventListener('error', () => image.remove(), { once: true });
     if (image.complete && !image.naturalWidth) image.remove();
   });
-  panel.querySelectorAll(".friend-group").forEach(group => {
-    group.addEventListener("toggle", () => {
-      const count = group.querySelectorAll(".friend-card").length;
-      group.querySelector(".station-group-note").textContent = `${count} 处 · ${group.open ? "收起" : "展开"}`;
-    });
-  });
+  for (const group of panel.querySelectorAll(".friend-group")) {
+    group.querySelector(".station-count").textContent = group.querySelectorAll(".friend-card").length + " 处";
+  }
 
   let expanded = !panel.hidden;
   let activeTransition = null;
@@ -577,7 +574,7 @@ function setupLinksToggle() {
     expanded = open;
     section.classList.toggle("is-expanded", open);
     button.setAttribute("aria-expanded", String(open));
-    button.textContent = open ? "收起分类入口 ↑" : "按分类找去处 ↓";
+    button.textContent = open ? "收起分类 ↑" : "浏览全部分类 ↓";
     panel.inert = !open;
 
     const previousHeight = panel.hidden ? 0 : panel.getBoundingClientRect().height;

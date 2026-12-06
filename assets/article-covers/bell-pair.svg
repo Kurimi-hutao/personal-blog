@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#eee9da"/>
+  <g font-family="Georgia,serif" fill="#253f3a">
+    <text x="48" y="67" font-family="Microsoft YaHei,sans-serif" font-size="34">贝尔态的制备</text>
+    <text x="48" y="158" font-size="31">|0⟩</text>
+    <text x="48" y="233" font-size="31">|0⟩</text>
+    <g stroke="#344c41" stroke-width="3" fill="none">
+      <path d="M105 148H548 M105 222H548 M405 148V222"/>
+      <rect x="205" y="120" width="57" height="56" fill="#eee9da"/>
+      <circle cx="405" cy="222" r="18" fill="#eee9da"/>
+      <path d="M387 222h36m-18-18v36"/>
+    </g>
+    <text x="233" y="159" font-size="33" text-anchor="middle">H</text>
+    <circle cx="405" cy="148" r="7" fill="#973f30"/>
+    <text x="548" y="301" font-size="27" text-anchor="end">(|00⟩ + |11⟩) / √2</text>
+  </g>
+</svg>

@@ -91,6 +91,9 @@
     },
     {
       "file": "ui-redesign.css"
+    },
+    {
+      "file": "home-scroll.css"
     }
   ],
   "articles.html": [

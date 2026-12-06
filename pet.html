@@ -24,11 +24,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/visual-refresh/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/visual-refresh/home-icon-180.png" />
     <link rel="stylesheet" href="./ink-assets.css?v=20261008-visual" />
-    <link rel="stylesheet" href="./cottage-ui.css?v=20261010-loading-1" />
+    <link rel="stylesheet" href="./cottage-ui.css?v=20261206-ink" />
     <link rel="stylesheet" href="./site-features.css?v=20261010-p1" />
     <link rel="stylesheet" href="./blog-refinements.css?v=20261015-editorial-1" />
     <link rel="stylesheet" href="./mobile-editorial.css?v=20261015-assets-4" media="(max-width:1080px)" />
-    <link rel="stylesheet" href="./mobile-controls.css?v=20261128-fonts" media="(max-width:1080px)" />
+    <link rel="stylesheet" href="./mobile-controls.css?v=20261206-ink" media="(max-width:1080px)" />
     <link rel="stylesheet" href="./journey-ink.css?v=20261019-ui-1" />
     <link rel="stylesheet" href="./ink-materials.css?v=20261119-alignment" />
     <link rel="stylesheet" href="./ink-controls.css?v=20261110-ink">
@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="./interaction-ink.css?v=20261128-fonts">
   <link rel="stylesheet" href="./quick-controls.css">
     <link rel="stylesheet" href="./ink-typography.css?v=20261128-fonts" />
-    <link rel="stylesheet" href="./ui-redesign.css?v=20261121-1" />
+  <link rel="stylesheet" href="./ui-redesign.css?v=20261121-1" />
   </head>
   <body class="pet-page pet-entry-active" data-page="pet" data-nav-parent="works">
     <script src="./lottie-core.js?v=20261105-ink"></script>
@@ -103,11 +103,14 @@
             <div><small id="profileRelation">亲密伙伴</small><strong><span id="profileName">小桃</span> · 等级 <span id="petLevel">1</span></strong></div>
             <span class="coin-count">桃花币 <b id="petCoins">20</b></span>
           </div>
-          <div class="switch-row">
+          <details class="room-settings">
+            <summary>小屋设置</summary>
+            <div class="switch-row">
             <button id="motionToggle" class="mini-toggle is-on" type="button" aria-pressed="true"><img class="setting-icon" src="./assets/pet-cottage/ui/03_settings/motion_on.png" alt="" width="32" height="32" /><span class="button-label">动态：开</span></button>
             <button id="soundToggle" class="mini-toggle is-on" type="button" aria-pressed="true"><img class="setting-icon" src="./assets/pet-cottage/ui/03_settings/sound_on.png" alt="" width="32" height="32" /><span class="button-label">音效：开</span></button>
             <button id="sceneToggle" class="mini-toggle" type="button" aria-pressed="false"><img class="setting-icon" src="./assets/pet-cottage/ui/04_scenes/scene_auto.png" alt="" width="32" height="32" /><span class="button-label">场景：随时间</span></button>
-          </div>
+            </div>
+          </details>
         </div>
 
         <details class="status-card">
@@ -208,7 +211,7 @@
     <script defer src="./ink-assets.js?v=20261008-visual"></script>
     <script defer src="./content-cache.js?v=20261015"></script>
     <script defer src="./works-data.js?v=20261019-perf-1"></script>
-    <script defer src="./theme.js?v=20261128-fonts"></script>
+    <script defer src="./theme.js?v=20261206-ink"></script>
     <script defer src="./pet-rig.js?v=20261105-ink"></script>
     <script defer src="./pet-voices.js?v=20261009-game-2"></script>
     <script defer src="./pet.js?v=20261105-ink"></script>

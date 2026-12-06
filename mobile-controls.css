@@ -18,8 +18,9 @@
   .mobile-nav-heading::after { content: ''; width: 38px; height: 1px; background: var(--line); }
   .mobile-nav-heading small { font: 11px var(--ui-font); letter-spacing: .22em; }
   .site-header .site-nav .nav-primary a { min-height: 88px; align-items: center; gap: 23px; padding: 18px 0 !important; font-size: 31px !important; letter-spacing: .08em; }
-  .site-header .site-nav .nav-primary a::before, .site-header .site-nav .nav-primary a.active::before { display: block; width: 18px; height: auto; flex: 0 0 18px; border: 0; outline: 0; border-radius: 0; background: none; color: var(--cinnabar); font: 11px var(--font-body); }
-  .site-header .site-nav .nav-primary a::after { font: 11px var(--ui-font); color: var(--ink-soft); background: none; padding: 0; filter: none; }
+  .site-header .site-nav .nav-primary a::before,
+  .site-header .site-nav .nav-primary a.active::before,
+  .site-header .site-nav .nav-primary a::after { content: none; }
   .site-header .site-nav .nav-primary a:active { background: var(--ui-wash); }
   .nav-secondary { gap: 0 24px; padding-top: 22px; }
   .site-header .site-nav .nav-secondary a { min-height: 44px; padding: 0 !important; background: none; border: 0; border-radius: 0; font: 13px var(--ui-font) !important; }

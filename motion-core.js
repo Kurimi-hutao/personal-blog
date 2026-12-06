@@ -184,7 +184,7 @@
     if (!target?.closest("button, a, summary, [role='button']")) return;
     if (target.closest("dialog, .animated-select, .animated-select__panel, input, textarea, select, option, video, audio, iframe, canvas, [contenteditable='true'], :disabled, [aria-disabled='true']")) return;
     // Animate these controls at the affected icon or panel.
-    if (target.closest('#bookmarkArticle,#shareArticle,.friend-group-heading,.like-button,.seal-button,[data-gallery-src],.menu-toggle,.theme-toggle,.back-to-top,.tag-filter-list,.works-toolbar')) return;
+    if (target.closest('#bookmarkArticle,#shareArticle,.station-summary,.like-button,.seal-button,[data-gallery-src],.menu-toggle,.theme-toggle,.back-to-top,.tag-filter-list,.works-toolbar')) return;
     if (document.querySelectorAll('.ink-click-ripple').length >= 3) return;
 
     const duration = state.coarse ? 460 : 580;
@@ -629,7 +629,7 @@
       const observer = new IntersectionObserver(entries => entries.forEach(entry => {
         entry.target.classList.toggle('ink-scene-paused', !entry.isIntersecting);
       }), { threshold: 0.01 });
-      document.querySelectorAll('.hero, .kurumi-page-hero').forEach(scene => observer.observe(scene));
+      document.querySelectorAll('.hero, .kurumi-page-hero, .home-videos-section, .home-page .spring-closing').forEach(scene => observer.observe(scene));
       state.observers.add(observer);
     }
     if ('MutationObserver' in window) {
