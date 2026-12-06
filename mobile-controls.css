@@ -115,7 +115,8 @@
   .reading-resume button { min-height: 44px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; }
   .reading-resume button:first-of-type { color: var(--cinnabar); }
   .comment-form { padding: 16px; border: 1px solid var(--line); background: none; }
-  .comment-form :is(input,textarea),.message-form :is(input,textarea) { padding: 12px 0; border: 0; border-bottom: 1px solid var(--ui-edge); border-radius: 0; background: none; font: 16px/1.8 var(--ui-font); }
+  .comment-form :is(input,textarea),.message-form :is(input,textarea) { padding-block: 12px; border: 0; border-bottom: 1px solid var(--ui-edge); border-radius: 0; background: none; font: 16px/1.8 var(--ui-font); }
+  .message-form :is(input,textarea) { padding-inline: 0; }
   .comment-toolbar { gap: 8px; }
   .comment-toolbar > div { gap: 16px; }
   .comment-toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 0; border: 0; border-radius: 0; background: none; font: 12px var(--ui-font); }

@@ -53,12 +53,73 @@
   :is(.reward-dialog,.comment-image-dialog,.fortune-dialog)[open]::backdrop { animation:ink-backdrop .24s ease-out; }
   @keyframes ink-backdrop { from {opacity:0} to {opacity:1} }
 }
-.attachment-tally { display:inline-flex; align-items:center; position:relative; width:53px; height:14px; margin-inline-end:6px; padding-left:2px;
-  vertical-align:middle; background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat; opacity:.85; }
-.attachment-tally i { width:8px; height:11px; margin:0 .5px; border-radius:45%; background:var(--ink-soft); translate:21px 0; }
-.attachment-tally i.used { translate:0; background:var(--cinnabar); }
+#commentHelp {
+  --card-art-width: 84px;
+  --card-art-gap: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  line-height: 1.6;
+}
+.comment-upload-note {
+  display: flex;
+  align-items: center;
+  gap: var(--card-art-gap);
+}
+.comment-card-art {
+  --card-art: url('./assets/comment-ui/mountain-cards.webp');
+  flex: 0 0 var(--card-art-width);
+  width: var(--card-art-width);
+  aspect-ratio: 328 / 200;
+  /* The small seal occupies the lower-right corner of the print. */
+  background: radial-gradient(ellipse 5.5% 8% at 88% 83%, #a45240 97%, #46534a 100%);
+  mask: var(--card-art) center / contain no-repeat;
+}
+html[data-theme="dark"] .comment-card-art {
+  mask: none;
+  background: var(--card-art) center / contain no-repeat;
+}
+.comment-upload-note strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font: 500 15px/1.5 var(--ink-reading);
+  letter-spacing: .06em;
+}
+.attachment-tally {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+  margin-inline-end: 2px;
+  color: color-mix(in srgb, var(--cinnabar) 75%, var(--ink));
+}
+.attachment-tally i { width: 4px; height: 5px; border: 1px solid currentColor; opacity: .55; }
+.attachment-tally i.used { background: currentColor; opacity: 1; }
+.comment-shortcut { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.comment-shortcut kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--control-line);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--control-paper);
+  color: var(--ink);
+  font: 12px/1.25 ui-monospace, monospace;
+}
+@media (max-width: 480px) {
+  #commentHelp {
+    --card-art-width: clamp(50px, 15vw, 68px);
+    --card-art-gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .comment-shortcut { align-self: flex-end; }
+}
 @media (prefers-reduced-motion:no-preference) {
-  .attachment-tally i { transition:translate .22s cubic-bezier(.18,.8,.28,1),background-color .2s; }
+  .attachment-tally i { transition: background-color .2s, opacity .2s; }
   #shareArticle.copy-confirmed::before { animation:copy-sheet .48s ease-out; }
   @keyframes copy-sheet { 0% {translate:0; rotate:0deg} 55% {translate:2px -3px; rotate:-10deg} 100% {translate:0; rotate:0deg} }
 }

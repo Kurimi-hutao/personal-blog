@@ -64,6 +64,10 @@ test('a course lesson keeps only its published neighbors and a directory link',a
   for(const file of ['index.html','articles.html','videos.html','article-service.js']) await copyFile(path.join(root,file),path.join(output,file));
   const rows=[1,3,7,12].map(n=>({id:String(n),slug:'quantum-mechanics-lesson-'+n,title:'第'+n+'课',published:true,content_type:'article',published_at:'2026-01-01T00:00:00Z'}));
   const manifest=await buildSEO({root,output,rows});
+  const catalog = await readFile(path.join(output, 'articles.html'), 'utf8');
+  const directory = catalog.match(/id="quantumList"[^>]*>([\s\S]*?)<\/div>/)[1];
+  assert.deepEqual([...directory.matchAll(/article--quantum-mechanics-lesson-(\d+)\.html/g)].map(m=>Number(m[1])), [1,3,7,12]);
+  assert.match(catalog, /id="quantumCourseCount">共 4 课</);
   for(const [slug,expected] of [['quantum-mechanics-lesson-1',[3]],['quantum-mechanics-lesson-7',[3,12]],['quantum-mechanics-lesson-12',[7]]]){
     const html=await readFile(path.join(output,manifest.find(entry=>entry.slug===slug).file),'utf8');
     const nav=html.match(/<nav class="reading-next"[\s\S]*?<\/nav>/)[0];

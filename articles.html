@@ -11,7 +11,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="虎桃不会振刀 RSS" href="./rss.xml" />
     <title>文章 | 虎桃不会振刀</title>
-    <link rel="stylesheet" href="./page-articles.bundle.css?v=e2278d299c74" />
+    <link rel="stylesheet" href="./page-articles.bundle.css?v=d6f53f7aa3bc" />
     <script defer src="./site-footer.js?v=20261007-1"></script>
       <link rel="icon" href="./assets/visual-refresh/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/visual-refresh/favicon-32.png" />
@@ -53,14 +53,24 @@
           </header>
           <div id="readingReturnList" class="reading-return-list"></div>
         </section>
-        <section class="course-volume" aria-labelledby="courseTitle">
-          <details id="courseIndex">
-            <summary aria-labelledby="courseTitle courseAction">
-              <h2 id="courseTitle"><span lang="en">AI</span> 从零开始</h2>
-              <span id="courseAction"><span class="course-closed-label">展开课程目录</span><span class="course-open-label">收起课程目录</span><i aria-hidden="true"></i></span>
-            </summary>
-            <div id="courseList" aria-live="polite">正在读取已发布课程……</div>
-          </details>
+        <section class="course-shelf" aria-labelledby="courseShelfTitle">
+          <h2 id="courseShelfTitle">课程合辑</h2>
+          <div class="course-volumes">
+            <details name="course-collection" class="course-volume ai-volume" id="courseIndex" data-series="ai-from-zero">
+              <summary>
+                <span class="volume-title" id="courseTitle"><span lang="en">AI</span> 从零开始</span>
+                <span class="volume-foot"><span class="volume-count" id="aiCourseCount"></span><span class="volume-action"><span>查看目录</span><span>收起目录</span></span></span>
+              </summary>
+              <div class="volume-list" id="courseList">正在读取课程……</div>
+            </details>
+            <details name="course-collection" class="course-volume quantum-volume" id="quantumIndex" data-series="quantum-mechanics">
+              <summary>
+                <span class="volume-title">量子力学</span>
+                <span class="volume-foot"><span class="volume-count" id="quantumCourseCount"></span><span class="volume-action"><span>查看目录</span><span>收起目录</span></span></span>
+              </summary>
+              <div class="volume-list" id="quantumList">正在读取课程……</div>
+            </details>
+          </div>
         </section>
       </div>
 
@@ -105,12 +115,12 @@
     <footer><p>© 2026 虎桃不会振刀</p><a href="./admin.html">站长入口</a></footer>
     <script src="./assets/vendor/supabase/supabase-2.108.2.js"></script>
     <script src="./supabase-config.js"></script>
-    <script src="./article-service.js?v=20261119-course-art"></script>
+    <script src="./article-service.js?v=20261207-collections"></script>
     <script src="./ink-assets.js?v=20261008-visual"></script>
     <script src="./content-cache.js?v=20261015"></script>
     <script src="./works-data.js?v=20261019-perf-1"></script>
     <script src="./theme.js?v=20261128-fonts"></script>
-    <script src="./articles.js?v=20261111-search-ink"></script>
+    <script src="./articles.js?v=20261207-collections"></script>
     <script src="./motion-core.js?v=20261105-controls"></script>
     <script src="./blossoms.js?v=20261127"></script>
     <script src="./ink-particles.js?v=20261127"></script>

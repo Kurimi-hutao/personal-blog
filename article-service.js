@@ -69,9 +69,19 @@
     'assets/mobile-publication/article-cover-physics-concept.webp',
     'assets/hutao-entry-shanshui.webp',
   ];
-  function lessonNumber(article) {
-    const match = /^ai-from-zero-lesson-(\d+)$/i.exec(article.slug || '');
-    return match ? Number(match[1]) : null;
+  function lessonNumber(article, series = 'ai-from-zero') {
+    const match = /^(.+)-lesson-(\d+)$/i.exec(article.slug || '');
+    return match && match[1].toLowerCase() === series ? Number(match[2]) : null;
+  }
+
+  function courseLessons(rows, series) {
+    return rows.filter(row => row.content_type !== 'video' && lessonNumber(row, series) !== null)
+      .map(article => {
+        const number = lessonNumber(article, series);
+        const title = article.title.replace(/^第\s*\d+\s*课\s*[：:｜|·—-]?\s*/, '') || article.title;
+        return { article, number, title };
+      })
+      .sort((a, b) => a.number - b.number);
   }
 
   function lessonCover(number) {
@@ -738,6 +748,7 @@
     designatedCover,
     videoCoverCopy,
     lessonNumber,
+    courseLessons,
     fallbackCover,
     getVisitorToken,
     publicVideoCopy,

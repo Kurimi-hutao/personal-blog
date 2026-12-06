@@ -4,7 +4,7 @@ const os = require('node:os');
 const fs = require('node:fs');
 const bundled = path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules');
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), bundled] }));
-const { installFixtures } = require('./review-fixtures.cjs');
+const { installFixtures, records } = require('./review-fixtures.cjs');
 
 async function main() {
   const systemChrome = path.join(process.env.ProgramFiles || '', 'Google/Chrome/Application/chrome.exe');
@@ -15,10 +15,12 @@ async function main() {
       const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
       process.env.REVIEW_LOCAL_FILES = '1';
       await installFixtures(context);
-      const lesson = { id: 'fixture-lesson', slug: 'ai-from-zero-lesson-018', title: '第18课｜课程目录验收' };
+      const lesson = { ...records[0], id: 'fixture-lesson', slug: 'ai-from-zero-lesson-018', title: '第18课｜课程目录验收' };
+      const quantum = [12, 2].map(n => ({ ...records[0], id: 'q'+n, slug: 'quantum-mechanics-lesson-'+n, title: '第'+n+'课：量子课程验收' }));
       await context.route('**/rest/v1/articles?**', route => {
-        if (!new URL(route.request().url()).searchParams.get('slug')?.startsWith('like.')) return route.fallback();
-        return route.fulfill({ json: [lesson], headers: { 'access-control-allow-origin': '*' } });
+        const params = new URL(route.request().url()).searchParams;
+        if (params.get('content_type') !== 'eq.article' || params.has('slug')) return route.fallback();
+        return route.fulfill({ json: [lesson, ...quantum, ...records], headers: { 'access-control-allow-origin': '*' } });
       });
       const page = await context.newPage();
       await page.goto('http://localhost:8000/index.html');
@@ -32,6 +34,14 @@ async function main() {
       await page.locator('#courseIndex summary').click();
       await page.locator('#courseList a').waitFor();
       assert.match(await page.locator('#courseList a').innerText(), /18[\s\S]+44%/);
+      await page.locator('#quantumIndex summary').click();
+      assert.equal(await page.locator('#quantumCourseCount').innerText(), '共 2 课');
+      assert.deepEqual(await page.locator('#quantumList a > small:first-child').allTextContents(), ['02','12']);
+      assert.match(await page.locator('#quantumList a').first().getAttribute('href'), /quantum-mechanics-lesson-2/);
+      assert.equal(await page.locator('#courseIndex').evaluate(el => el.open), false);
+      const shelf = await page.locator('.course-shelf').boundingBox();
+      const results = await page.locator('.catalog-results').boundingBox();
+      assert(width >= 1200 ? shelf.x + shelf.width <= results.x : shelf.y + shelf.height <= results.y + 1);
       await page.goto('http://localhost:8000/index.html');
       await page.locator('#linksToggle').scrollIntoViewIfNeeded();
       for (const icon of await page.locator('#stationFavorites img').all()) await icon.evaluate(img => img.decode());

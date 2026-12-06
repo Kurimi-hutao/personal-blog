@@ -176,6 +176,7 @@ function createListCard(article, pattern, copyOnly = false) {
 }
 
 function renderFilters() {
+  renderCourseShelf(allArticles);
   categoryFilter.querySelectorAll("option:not(:first-child)").forEach((option) => option.remove());
   tagFilters.replaceChildren();
   topicFilters.replaceChildren();
@@ -313,6 +314,7 @@ async function loadArticles() {
 }
 async function loadArticlesRequest() {
   if (!articleService.configured) {
+    if (!allArticles.length) showCourseLoadError();
     resultCount.textContent = "文章服务待配置";
     renderArticleState("文章卷宗暂未开启", "文章服务暂不可用，请稍后再来。", 'error');
     return;
@@ -338,6 +340,7 @@ async function loadArticlesRequest() {
       return;
     }
     resultCount.textContent = "读取受阻";
+    showCourseLoadError();
     renderArticleState("文章读取暂时受阻", "连接暂时不可用，请重新读取。这不代表文章卷宗为空。", 'error');
   }
 }
@@ -383,25 +386,23 @@ moreFilters.addEventListener('keydown', event => {
     document.querySelector('#moreFiltersToggle').focus();
   }
 });
-loadArticles();
-
-async function loadCourseIndex() {
-  const list = document.querySelector('#courseList');
+function renderCourseShelf(rows) {
   let positions = {};
   try { positions = JSON.parse(localStorage.getItem('hutao-reading-positions')) || {}; } catch {}
-  function render(rows) {
-    const lessons = rows.filter(row => articleService.lessonNumber(row) !== null)
-      .sort((a, b) => articleService.lessonNumber(a) - articleService.lessonNumber(b));
+  for (const volume of document.querySelectorAll('.course-volume')) {
+    const lessons = articleService.courseLessons(rows, volume.dataset.series);
+    const list = volume.querySelector('.volume-list');
+    volume.querySelector('.volume-count').textContent = `共 ${lessons.length} 课`;
     list.replaceChildren();
-    for (const lesson of lessons) {
+    for (const { article, number, title } of lessons) {
       const link = document.createElement('a');
-      link.href = articleService.articleUrl(lesson);
-      const number = document.createElement('small');
-      number.textContent = String(articleService.lessonNumber(lesson)).padStart(2, '0');
-      const title = document.createElement('span');
-      title.textContent = lesson.title;
-      link.append(number, title);
-      const ratio = positions[lesson.id]?.ratio;
+      link.href = articleService.articleUrl(article);
+      const index = document.createElement('small');
+      index.textContent = String(number).padStart(2, '0');
+      const label = document.createElement('span');
+      label.textContent = title;
+      link.append(index, label);
+      const ratio = positions[article.id]?.ratio;
       if (ratio > 0 && ratio <= 1) {
         const progress = document.createElement('small');
         progress.textContent = `已读 ${Math.round(ratio * 100)}%`;
@@ -409,24 +410,15 @@ async function loadCourseIndex() {
       }
       list.append(link);
     }
-    if (!lessons.length) list.textContent = '课程目录暂无已发布文章。';
-  }
-  const cached = window.ContentCache.read('course-index') || (window.SEO_FEED ? { items: window.SEO_FEED.filter(a => a.slug.startsWith('ai-from-zero-lesson-')), savedAt: Date.now() } : null);
-  if (cached) render(cached.items);
-  window.ContentCache.clearNotice(list);
-  try {
-    const rows = await articleService.readPublicFeed(null, { lessons: true, contentType: 'article' });
-    render(rows);
-    window.ContentCache.write('course-index', rows);
-  } catch {
-    if (cached) window.ContentCache.notice(list, loadCourseIndex, cached.savedAt);
-    else window.InkAssets.state(list, { kind: 'error', title: '课程目录暂时无法读取', action: '重新读取', onAction: loadCourseIndex });
+    if (!lessons.length) list.textContent = '暂无已发布课程。';
   }
 }
 
-const courseDetails = document.querySelector('#courseIndex');
-courseDetails.addEventListener('toggle', function onOpen() {
-  if (!courseDetails.open) return;
-  courseDetails.removeEventListener('toggle', onOpen);
-  void loadCourseIndex();
-});
+function showCourseLoadError() {
+  for (const list of document.querySelectorAll('.volume-list')) {
+    window.InkAssets.state(list, { kind: 'error', title: '课程目录暂时无法读取', action: '重新读取', onAction: loadArticles });
+  }
+}
+
+if (allArticles.length) renderCourseShelf(allArticles);
+loadArticles();

@@ -227,7 +227,6 @@ body .comment-form :is(input,textarea):focus { border-color:var(--control-seal);
 body .comment-toolbar { padding-top:12px; border-top:1px solid var(--line); }
 body .comment-toolbar :is(#pickCommentImage,#pickCommentFile) { border:1px solid var(--control-line); border-radius:2px; padding:8px 12px; background:var(--control-paper); }
 body .comment-toolbar .ink-button::before { display:inline-block; }
-body .comment-form #commentHelp { display:block; line-height:1.85; }
 body .comment-status:not(:empty) { border-left:2px solid var(--control-seal); background:var(--control-tint); padding:10px 12px; }
 body .comment-file-preview { background:var(--control-paper); padding:6px; }
 body .comment-file-preview button { border-radius:2px; }
@@ -259,7 +258,7 @@ body .comment-more { border:1px solid var(--control-line); border-radius:2px; ba
 @media(max-width:600px) {
   body .article-filters { padding:14px; gap:10px; }
   body .reading-tools { padding:14px; }
-  body .comment-form { padding:14px; }
+  body .comment-form { padding:14px 16px; }
   body .reading-toc-dialog { padding:16px; }
   body .reading-toc-dialog header { top:-16px; }
   body .reading-toc-dialog li a { font-size:14px; }
@@ -348,6 +347,8 @@ html body :is(.article-filters,.reading-tools,.comment-form) {
   background: transparent;
   border: 0;
   box-shadow: none;
+}
+html body :is(.article-filters,.reading-tools) {
   padding-inline: 0;
 }
 html body .article-filters .animated-select__trigger,

@@ -42,7 +42,6 @@ export async function buildSEO({root,output,rows,previous=[]}) {
   await mkdir(output,{recursive:true});
   const feed = rows.map(({content, ...a}) => a);
   const routes = Object.fromEntries(rows.map(a=>[a.slug,`./${filename(a.slug)}`]));
-  const link = a => `<a href="${escape(routes[a.slug])}">${escape(a.title)}</a>`;
   const manifest = [];
   // CloudBase uploads are additive. Explicitly overwrite withdrawn managed pages
   // so deleted/draft content cannot survive in an old object on the public host.
@@ -90,7 +89,17 @@ export async function buildSEO({root,output,rows,previous=[]}) {
       html = replaceSlot(html,'homeFeedSnapshot',json({savedAt:Date.now(),article:feed.filter(a=>a.content_type!=='video').slice(0,2),video:feed.filter(a=>a.content_type==='video').slice(0,2)}));
     }
     if (file==='articles.html') {
-      html = replaceSlot(html,'courseList',rows.filter(a=>a.slug.startsWith('ai-from-zero-lesson-')).sort((a,b)=>a.slug.localeCompare(b.slug)).map(a=>`<p>${link(a)}</p>`).join(''));
+      for (const [series, listId, countId] of [
+        ['ai-from-zero', 'courseList', 'aiCourseCount'],
+        ['quantum-mechanics', 'quantumList', 'quantumCourseCount'],
+      ]) {
+        const lessons = ctx.window.articleService.courseLessons(items, series);
+        const links = lessons.map(({article, number, title}) =>
+          `<a href="${escape(routes[article.slug])}"><small>${String(number).padStart(2, '0')}</small><span>${escape(title)}</span></a>`
+        ).join('');
+        html = replaceSlot(html, listId, links || '暂无已发布课程。');
+        html = replaceSlot(html, countId, `共 ${lessons.length} 课`);
+      }
     }
     await writeFile(path.join(output,file),html);
   }
