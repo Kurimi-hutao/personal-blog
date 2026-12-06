@@ -190,7 +190,7 @@ function renderAchievements(result) {
   [Math.min(total, 1), Math.min(streak, 3), Math.min(total, 7)].forEach((value, index) => {
     const goal = [1, 3, 7][index];
     const label = cards[index]?.querySelector('.achievement-progress');
-    if (label) label.textContent = `${value >= goal ? '已解锁' : '尚未解锁'} · ${value} / ${goal} 天`;
+    if (label) label.textContent = `${value >= goal ? '已解锁' : '未解锁'} · ${value}/${goal}`;
   });
   const trail = document.querySelector('#checkinTrail');
   if (trail) trail.replaceChildren(...Array.from({ length: 7 }, (_, index) => {

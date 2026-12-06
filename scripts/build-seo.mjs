@@ -60,7 +60,6 @@ export async function buildSEO({root,output,rows,previous=[]}) {
     const lead = a.content_type !== 'video' && cover && !(a.attachments || []).some(file => file.url === cover.url)
       ? `<figure class="article-lead-cover"><img src="${escape(cover.url)}" alt="" width="1600" height="900" decoding="async"></figure>`
       : '';
-    const related = rows.filter(b=>b.slug!==a.slug && (a.slug.startsWith('ai-from-zero-lesson-') ? b.slug.startsWith('ai-from-zero-lesson-') : b.category===a.category)).sort((a,b)=>a.slug.localeCompare(b.slug));
     const safeFiles = (a.attachments || []).filter(f => /^https?:\/\//.test(f.url));
     const attachments = safeFiles.map(f => f.type?.startsWith('image/') ? `<figure><img src="${escape(f.url===a.video_poster && localPoster ? localPoster : f.url)}" alt="${escape(f.name)}" loading="lazy" style="max-width:100%;height:auto"></figure>` : `<p><a href="${escape(f.url)}">${escape(f.name || '附件')}</a></p>`).join('');
     const video = a.content_type==='video' && /^https?:\/\//.test(a.video_url || '') ? `<p><a href="${escape(a.video_url)}">观看：${escape(a.title)}</a></p>` : '';
@@ -68,7 +67,11 @@ export async function buildSEO({root,output,rows,previous=[]}) {
     const schema = {'@context':'https://schema.org','@type':'Article',headline:a.title,description,url,mainEntityOfPage:url,author:{'@type':'Person',name:'虎桃不会振刀',url:origin+'/'},datePublished:a.published_at,dateModified:a.updated_at || a.published_at,image};
     let html = template.replace(/<noscript>[\s\S]*?<\/noscript>/g,'').replace(/<meta property="og:type"[^>]*>/g,'').replace(/<script src=/g,'<script defer src=').replace(/<title>[\s\S]*?<\/title>/,`<title>${escape(a.title)} | 虎桃不会振刀</title>`).replace(/<meta name="description"[^>]*>/,`<meta name="description" content="${escape(description)}">`);
     html = html.replace('</head>',`<link rel="canonical" href="${url}"><meta property="og:type" content="article"><meta property="og:title" content="${escape(a.title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${escape(image)}"><script type="application/ld+json">${json(schema)}</script></head>`);
-    html = replaceSlot(html, 'articleDetail',`<article id="articleDetail" data-static-slug="${escape(a.slug)}" aria-live="polite">${body}</article><nav class="article-attachments" aria-label="相关阅读"><h2>继续阅读</h2><p><a href="./articles.html">全部文章与课程</a></p>${related.map(b=>`<p>${link(b)}</p>`).join('')}</nav>`, {outer:true});
+    html = replaceSlot(html, 'articleDetail',`<article id="articleDetail" data-static-slug="${escape(a.slug)}" aria-live="polite">${body}</article>`, {outer:true});
+    const neighbors = ctx.window.articleService.readingNeighbors(a, rows);
+    html = replaceSlot(html, 'readingNeighborsList', neighbors.map(({item, label, direction}) =>
+      `<a data-direction="${direction}" href="${escape(routes[item.slug])}"><small>${label}</small><strong>${escape(item.title)}</strong></a>`
+    ).join(''));
     await writeFile(path.join(output,filename(a.slug)),html);
     manifest.push({url,file:filename(a.slug),slug:a.slug,lastmod:a.updated_at||a.published_at,hash:createHash('sha256').update(html).digest('hex')});
   }

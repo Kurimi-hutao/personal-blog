@@ -451,14 +451,10 @@ async function setupArticleExtras(article) {
   });
 
   const all = await articleService.listPublished(null, { contentType: article.content_type || "article" });
-  const index = all.findIndex((item) => item.id === article.id);
-  const neighbors = document.querySelector("#articleNeighbors");
-  const previous = all[index + 1];
-  const next = all[index - 1];
-  if (previous || next) {
-    if (previous) neighbors.appendChild(neighborLink(previous, article.content_type === "video" ? "上一个视频" : "上一篇", "previous"));
-    if (next) neighbors.appendChild(neighborLink(next, article.content_type === "video" ? "下一个视频" : "下一篇", "next"));
-    neighbors.hidden = false;
+  const neighbors = articleService.readingNeighbors(article, all);
+  const list = document.querySelector('#readingNeighborsList');
+  if (list && (neighbors.length || !list.childElementCount)) {
+    list.replaceChildren(...neighbors.map(({item, label, direction}) => neighborLink(item, label, direction)));
   }
   const related = await articleService.listRelated(article);
   if (related.length) {

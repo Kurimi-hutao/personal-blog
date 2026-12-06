@@ -709,7 +709,24 @@
     return localStorage.getItem(`hutao-like-${articleId}`) === "true";
   }
 
+  function readingNeighbors(article, rows) {
+    const series = article.slug?.match(/^(.*-lesson-)\d+$/)?.[1];
+    const kind = article.content_type || 'article';
+    const ordered = series
+      ? rows.filter(row => row.slug?.match(/^(.*-lesson-)\d+$/)?.[1] === series)
+          .sort((a,b) => a.slug.localeCompare(b.slug, 'en', {numeric:true}))
+      : rows.filter(row => (row.content_type || 'article') === kind)
+          .sort((a,b) => String(a.published_at).localeCompare(String(b.published_at)));
+    const i = ordered.findIndex(row => row.slug === article.slug);
+    if (i < 0) return [];
+    return [
+      {item:ordered[i-1], direction:'previous', label:series ? '上一课' : kind === 'video' ? '上一个视频' : '上一篇'},
+      {item:ordered[i+1], direction:'next', label:series ? '下一课' : kind === 'video' ? '下一个视频' : '下一篇'}
+    ].filter(neighbor => neighbor.item);
+  }
+
   window.articleService = {
+    readingNeighbors,
     client,
     configured,
     formatDate,

@@ -125,13 +125,6 @@ html[data-theme="dark"] .kurumi-handscroll { filter: brightness(.83) saturate(.8
   background: var(--journey-red);
 }
 .home-page #achievements { border-top: 0; }
-.home-page #achievements > summary {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  padding-inline: clamp(8px, 1vw, 16px);
-  gap: 10px;
-}
-.home-page #achievements > summary > span:first-child { font: 400 clamp(21px, 2.2vw, 29px)/1.5 var(--ink-inscription); }
 .checkin-vignette {
   justify-self: end;
   width: min(100%, clamp(100px, 16vw, 210px));
@@ -258,4 +251,109 @@ html[data-theme="dark"] .home-page :is(.spring-branch, .mobile-peach-branch) { f
   .home-page .hero .spring-scene { display: block; top: 66px; }
   .home-page .hero .spring-scene :is(.spring-mist, .spring-foreground) { display: none; }
   .home-page .hero .spring-branch { width: 42%; }
+}
+
+/* Keep the painted stage in a grid cell of its own at every width. */
+.home-page #videos .section-heading {
+  grid-template-columns: max-content minmax(0,1fr);
+  grid-template-rows: auto auto;
+  justify-content: stretch;
+  align-content: center;
+  column-gap: clamp(10px, 3vw, 36px);
+}
+.home-page #videos .stage-paint {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  width: 100%;
+  height: clamp(84px, 13vw, 150px);
+}
+.home-page #videos .section-heading > div { grid-area: 1 / 1; }
+.home-page #videos .section-heading > p { grid-area: 2 / 1; }
+.home-page #videos .section-heading h2 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 42px);
+  white-space: nowrap;
+}
+@media (min-width:1000px) {
+  .home-page #videos .section-heading { grid-template-columns: 1fr; grid-template-rows: auto auto auto; gap: 8px; min-height: 0; }
+  .home-page #videos .stage-paint { grid-area: 1 / 1; }
+  .home-page #videos .section-heading > div { grid-area: 2 / 1; }
+  .home-page #videos .section-heading > p { grid-area: 3 / 1; }
+}
+
+.home-page #achievements { padding-block: 32px 40px; }
+.checkin-heading { display: flex; align-items: center; gap: 18px; }
+.checkin-heading h2, .home-page #message .message-title { margin: 0; color: var(--ink); font: 400 clamp(29px, 3vw, 42px)/1.35 var(--ink-inscription); }
+.checkin-heading .checkin-vignette { width: clamp(76px, 10vw, 128px); }
+.home-page #achievements .achievement-layout {
+  display: grid; grid-template-columns: minmax(210px,.8fr) minmax(0,2fr);
+  align-items: center; gap: clamp(26px,4vw,62px); padding: 16px 0 0;
+}
+.home-page #achievements .achievement-copy { text-align: start; padding: 0; }
+.home-page #achievementStatus { margin: 0; }
+.home-page #checkinTrail { padding: 0; margin: 10px 0 16px; gap: clamp(3px,.5vw,8px); }
+.home-page #checkinTrail::before { content: none; }
+.home-page #checkinTrail li { width: clamp(23px,2.5vw,30px); height: 29px; border: 0; border-bottom: 2px solid var(--line); }
+.home-page #checkinTrail .visited { border-color: var(--journey-red); }
+.home-page #achievementCards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(6px,2vw,27px); }
+.home-page #achievementCards article {
+  display: grid; justify-items: start; align-content: start; grid-template-columns: 1fr;
+  gap: 8px; padding: 0; border: 0; text-align: start;
+}
+.home-page #achievementCards img { width: clamp(48px,5vw,66px); height: auto; }
+.home-page #achievementCards article > div { gap: 3px; }
+.home-page #achievementCards strong { font: 500 clamp(15px,1.7vw,21px)/1.5 var(--ink-reading); }
+.home-page #achievementCards :is(small,span) { font-size: 12px; }
+@media(max-width:800px) {
+  .home-page #achievements .achievement-layout { grid-template-columns: 1fr; gap: 24px; }
+  .home-page #achievements .achievement-copy { display:grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; }
+  .home-page #achievements #checkinTrail { margin: 0; }
+  .home-page #achievements #checkinButton { grid-area: 1 / 2 / 3 / 3; padding: 8px 12px; }
+}
+@media(max-width:420px) {
+  .home-page #achievements .achievement-copy { grid-template-columns: minmax(0,1fr) auto; }
+  .home-page #achievements #checkinTrail { grid-area: 2 / 1 / 3 / 3; }
+  .home-page #achievements #checkinButton { grid-area: 1 / 2; }
+}
+
+.home-page #message { padding: clamp(32px,5vw,74px) max(20px,4vw); }
+.home-page #message .message-inner {
+  width: min(1120px,100%); margin: auto; padding: 0; display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: clamp(32px,6vw,88px); align-items: start;
+  text-align: start;
+}
+.guestbook-compose {
+  padding: clamp(20px,3.5vw,46px); border-top: 2px solid var(--journey-red);
+  background: color-mix(in srgb,var(--paper-deep) 55%,var(--paper));
+}
+.home-page #message .message-title { justify-content: space-between; }
+.home-page #message .message-title::after { width: 94px; height: 42px; z-index: auto; }
+.home-page #messageForm {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin: 22px 0 0;
+}
+.home-page #messageForm label { display: grid; gap: 4px; padding: 0; text-align: start; }
+.home-page #messageForm label span { color: var(--ink-soft); font: 14px/1.6 var(--font-body); }
+.home-page #messageForm label span::before { display: none; }
+.home-page #messageForm :is(input,textarea) {
+  width:100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  background: transparent; color: var(--ink); padding: 4px 6px;
+  font: 16px/30px var(--ink-reading); box-shadow: none;
+}
+.home-page #messageForm textarea {
+  background: repeating-linear-gradient(transparent 0 29px,var(--line) 29px 30px) left 4px / 100% 30px;
+  min-height: 96px; border: 0;
+}
+.home-page #messageForm :is(input,textarea):focus-visible { outline: 2px solid var(--journey-red); outline-offset: 2px; }
+.home-page #messageForm .seal-button { justify-self: end; width: 56px; height: 56px; font-size: 19px; }
+.home-page #formNote:empty { display:none; }
+.guestbook-notes { min-width: 0; padding-block: 12px; }
+.guestbook-notes h3 { margin: 0; font: 500 23px/1.5 var(--ink-reading); color: var(--ink); }
+.home-page #guestbookList { margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.home-page #guestbookList::before { content: none; }
+.home-page #guestbookList article { padding-block: 16px; }
+.home-page #guestbookList article p { margin: 8px 0 0; line-height: 1.7; }
+@media(max-width:760px) {
+  .home-page #message .message-inner { grid-template-columns: minmax(0,1fr); gap: 24px; }
 }

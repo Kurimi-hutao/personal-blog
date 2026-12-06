@@ -30,7 +30,7 @@ for(const width of [320,390,430,900])for(const theme of ['light','dark']){
    await page.screenshot({path:path.join(out,file.split('.')[0]+'-'+theme+'.png')});
    if(file==='index.html') {
     await page.locator('#links').scrollIntoViewIfNeeded();await page.waitForTimeout(650);await page.screenshot({path:path.join(out,'station-'+theme+'.png')});
-    await page.locator('#achievements > summary').click();await page.locator('.achievement-copy').scrollIntoViewIfNeeded();await page.waitForTimeout(650);await page.screenshot({path:path.join(out,'checkin-'+theme+'.png')});
+    await page.locator('.achievement-copy').scrollIntoViewIfNeeded();await page.waitForTimeout(650);await page.screenshot({path:path.join(out,'checkin-'+theme+'.png')});
     await page.locator('.has-wuxia-closing').scrollIntoViewIfNeeded();await page.waitForTimeout(650);await page.screenshot({path:path.join(out,'footer-'+theme+'.png')});
    }
   }

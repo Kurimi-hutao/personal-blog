@@ -10064,6 +10064,16 @@ html body.home-page .site-search-dialog .site-search-field {
   to { opacity: 1; transform: scaleX(1); }
 }
 
+.article-detail-shell .reading-next { margin-block: 28px; padding-block: 16px; border-block: 1px solid var(--line); }
+.reading-next header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.reading-next header h2 { margin: 0; font: 500 22px/1.5 var(--ink-reading); }
+.reading-next header a,.reading-next small { color: var(--ink-soft); font: 13px/1.6 var(--font-body); }
+#readingNeighborsList { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 24px; }
+#readingNeighborsList a { display: grid; gap: 3px; align-content: start; margin-top: 10px; color: var(--ink); text-decoration: none; }
+#readingNeighborsList strong { font: 500 16px/1.6 var(--ink-reading); }
+#readingNeighborsList a:hover strong { color: var(--journey-red,var(--cinnabar)); }
+@media (max-width:600px) { #readingNeighborsList {grid-template-columns: minmax(0,1fr);} }
+
 
 /* quick-controls.css */
 /* One dock owns position; individual controls never overlap or slide offscreen. */

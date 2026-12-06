@@ -14,7 +14,7 @@ await go('index.html');
 await check('home anchors links and keyboard',async()=>{
  for(const id of ['links','about','message']){await page.goto('http://127.0.0.1:8123/index.html#'+id);await page.locator('#'+id).scrollIntoViewIfNeeded();assert(await page.locator('#'+id).isVisible());}
  await page.locator('#linksToggle').click();assert(await page.locator('#linksCollapsible').isVisible());assert.equal(await page.locator('#linksCollapsible a').count(),19);await shot('home-links');await page.locator('#linksToggle').click();assert(!(await page.locator('#linksCollapsible').isVisible()));
- await page.locator('#achievements > summary').focus();await page.keyboard.press('Enter');assert(await page.locator('#checkinButton').isVisible());await shot('home-checkin');
+ await page.locator('#checkinButton').focus();assert(await page.locator('#checkinButton').isVisible());await shot('home-checkin');
  await page.locator('#messageForm input').focus();await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('name'),'message');
  assert.notEqual(await page.locator(':focus').evaluate(e=>getComputedStyle(e).outlineStyle),'none');
  assert((await page.evaluate(()=>document.documentElement.scrollWidth))<=width);

@@ -24,7 +24,7 @@ const out=path.resolve('outputs/interaction-fixes-20261016');fs.mkdirSync(out,{r
   await p.locator('.friend-group summary').last().click();await p.locator('#linksCollapseBottom').click();
   assert.equal(await p.locator('#linksToggle').getAttribute('aria-expanded'),'false');assert.equal(await p.locator('#linksCollapsible').isVisible(),false);
   assert(await p.locator('#linksToggle').evaluate(e=>document.activeElement===e));
-  await p.locator('#achievements > summary').click();await p.locator('#checkinButton').click();
+  await p.locator('#checkinButton').click();
   await p.locator('#fortuneDialog').waitFor({state:'visible'});
   assert.equal(await p.locator('#achievementCards .unlocked').count(),3);assert.equal(await p.locator('#checkinTrail .visited').count(),3);
   assert((await p.locator('#achievementStatus').innerText()).includes('累计签到 7 天'));
