@@ -69,25 +69,26 @@
     'assets/mobile-publication/article-cover-physics-concept.webp',
     'assets/hutao-entry-shanshui.webp',
   ];
+  const courses = {
+    'ai-from-zero': { name: 'AI 从零开始', art: 'course-punched-tape', directory: 'courseList' },
+    'quantum-mechanics': { name: '量子力学', art: 'course-double-slit', directory: 'quantumList' },
+  };
+  function lessonInfo(article) {
+    const match = /^(ai-from-zero|quantum-mechanics)-lesson-(\d+)$/i.exec(article.slug || '');
+    if (!match || article.content_type === 'video') return null;
+    const series = match[1].toLowerCase(), number = Number(match[2]);
+    const title = (article.title || '').replace(/^第\s*\d+\s*课\s*[：:｜|·—-]?\s*/, '') || article.title;
+    return { ...courses[series], series, number, title, label: courses[series].name + ' · 第 ' + number + ' 课' };
+  }
   function lessonNumber(article, series = 'ai-from-zero') {
-    const match = /^(.+)-lesson-(\d+)$/i.exec(article.slug || '');
-    return match && match[1].toLowerCase() === series ? Number(match[2]) : null;
+    const lesson = lessonInfo(article);
+    return lesson?.series === series ? lesson.number : null;
   }
-
   function courseLessons(rows, series) {
-    return rows.filter(row => row.content_type !== 'video' && lessonNumber(row, series) !== null)
-      .map(article => {
-        const number = lessonNumber(article, series);
-        const title = article.title.replace(/^第\s*\d+\s*课\s*[：:｜|·—-]?\s*/, '') || article.title;
-        return { article, number, title };
-      })
-      .sort((a, b) => a.number - b.number);
-  }
-
-  function lessonCover(number) {
-    const tones = ['#263e39', '#42352f', '#303e4a'];
-    const art = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="${tones[number % tones.length]}"/><g fill="none" stroke="#e3d5b7" opacity=".5"><path d="M0 282Q132 190 242 248T530 185T680 160M0 305Q126 245 243 265T535 210T680 184M0 324Q136 290 253 291T547 237T680 208"/><path d="M94 92h452"/></g><g fill="#f4eedf" font-family="serif"><text x="96" y="76" font-size="22" letter-spacing="4">AI 从零开始</text><text x="90" y="210" font-size="108">${String(number).padStart(2,'0')}</text></g><rect x="510" y="120" width="38" height="42" rx="2" fill="#9c473c"/><text x="529" y="150" font-size="24" text-anchor="middle" fill="#fff3df">课</text></svg>`;
-    return { url: 'data:image/svg+xml,' + encodeURIComponent(art), type: 'image/svg+xml' };
+    return rows.flatMap(article => {
+      const lesson = lessonInfo(article);
+      return lesson?.series === series ? [{ article, number: lesson.number, title: lesson.title }] : [];
+    }).sort((a, b) => a.number - b.number);
   }
 
   const lessonIllustrations = {
@@ -101,8 +102,8 @@
     if (Object.hasOwn(lessonIllustrations, article.slug)) {
       return { url: new URL('assets/article-covers/' + lessonIllustrations[article.slug] + '.svg', coverBase).href, type: 'image/svg+xml' };
     }
-    const lesson = lessonNumber(article);
-    if (lesson !== null) return lessonCover(lesson);
+    const lesson = lessonInfo(article);
+    if (lesson) return { url: new URL('assets/article-covers/' + lesson.art + '.webp', coverBase).href, type: 'image/webp' };
     // A distributed choice tied to the article: filtering and revisiting never shuffle it.
     const key = String(article.id || article.slug || article.title || 'untitled');
     let hash = 2166136261;
@@ -112,6 +113,10 @@
   function designatedCover(article) {
     const uploaded = (article.attachments || []).find(file => file.role === 'cover' && file.type?.startsWith('image/'));
     if (uploaded) return uploaded;
+    const lesson = lessonInfo(article);
+    const art = lesson?.series === 'ai-from-zero' && lesson.number === 50 ? 'agent-sandbox'
+      : lesson?.series === 'quantum-mechanics' && lesson.number === 24 ? 'density-matrix' : null;
+    if (art) return { url: new URL('assets/article-covers/' + art + '.webp', coverBase).href, type: 'image/webp' };
     if (article.slug === 'quantum-mechanics-lesson-007') {
       return { url: new URL('assets/article-covers/stationary-waves.webp', coverBase).href, type: 'image/webp' };
     }
@@ -735,8 +740,36 @@
     ].filter(neighbor => neighbor.item);
   }
 
+  function readingLinks(article, rows, urlFor = articleUrl) {
+    const course = lessonInfo(article);
+    const links = readingNeighbors(article, rows).map(({item, direction, label}) => {
+      const lesson = lessonInfo(item);
+      const primary = Boolean(course && direction === 'next');
+      return { direction, href: urlFor(item), title: lesson?.title || item.title,
+        label: lesson ? label + ' · 第 ' + lesson.number + ' 课' : label,
+        image: primary ? articleCover(item).url : null };
+    });
+    if (course && !links.some(link => link.direction === 'next') && rows.some(row => row.slug === article.slug)) {
+      links.push({ direction: 'directory', href: './articles.html#' + course.directory,
+        label: '课程目录', title: '返回' + course.name + '目录',
+        image: new URL('assets/article-covers/' + course.art + '.webp', coverBase).href });
+    }
+    return links;
+  }
+
+  function videoMetadata(video) {
+    const seconds = Math.floor(Number(video.duration_seconds));
+    const duration = seconds > 0 && Number.isFinite(seconds)
+      ? Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') : '';
+    const series = [video.series_name, video.episode_number ? '第 ' + video.episode_number + ' 集' : ''].filter(Boolean).join(' · ');
+    return { duration, series: series || (video.category !== '视频' ? video.category : '') || '' };
+  }
+
   window.articleService = {
     readingNeighbors,
+    readingLinks,
+    lessonInfo,
+    videoMetadata,
     client,
     configured,
     formatDate,

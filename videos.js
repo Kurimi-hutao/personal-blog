@@ -48,23 +48,31 @@ function createVideoCard(video) {
 
   const copy = document.createElement("div");
   copy.className = "video-card-copy";
-  const meta = document.createElement("p");
-  const series = video.series_name
-    ? ` · ${video.series_name}${video.episode_number ? ` 第 ${video.episode_number} 集` : ""}`
-    : "";
-  meta.textContent = `${video.category && video.category !== "视频" ? video.category + " · " : ""}${articleService.formatDate(video.published_at)}${series}`;
+  const { series, duration } = articleService.videoMetadata(video);
+  if (duration) {
+    const badge = document.createElement('span');
+    badge.className = 'video-duration';
+    badge.textContent = duration;
+    badge.setAttribute('aria-label', '时长 ' + duration);
+    visual.append(badge);
+  }
+  if (series) {
+    const heading = document.createElement('small');
+    heading.className = 'video-series';
+    heading.textContent = series;
+    copy.append(heading);
+  }
   const title = document.createElement("h2");
   title.textContent = video.title || "未题视频";
   const excerpt = document.createElement("p");
   excerpt.textContent = video.excerpt || "这段影像还没有写下简介。";
   const stats = document.createElement("span");
-  const duration = video.duration_seconds
-    ? ` · ${Math.floor(video.duration_seconds / 60)}:${String(video.duration_seconds % 60).padStart(2, "0")}`
-    : "";
-  stats.textContent = `${video.view_count || 0} 次播放 · ${video.like_count || 0} 人点赞${duration}`;
+  stats.className = 'video-publication';
+  stats.textContent = [video.published_at && articleService.formatDate(video.published_at),
+    `${video.view_count || 0} 次播放`, `${video.like_count || 0} 人点赞`].filter(Boolean).join(' · ');
 
-  copy.append(title, meta);
-  if (video.excerpt || video.slug !== "isaac-newton-bilibili-video") copy.append(excerpt);
+  copy.append(title);
+  if (video.excerpt) copy.append(excerpt);
   copy.append(stats);
   link.append(visual, copy);
   return link;

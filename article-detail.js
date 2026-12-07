@@ -451,27 +451,35 @@ async function setupArticleExtras(article) {
   });
 
   const all = await articleService.listPublished(null, { contentType: article.content_type || "article" });
-  const neighbors = articleService.readingNeighbors(article, all);
+  const neighbors = articleService.readingLinks(article, all);
   const list = document.querySelector('#readingNeighborsList');
   if (list && (neighbors.length || !list.childElementCount)) {
-    list.replaceChildren(...neighbors.map(({item, label, direction}) => neighborLink(item, label, direction)));
+    list.replaceChildren(...neighbors.map(readingLink));
   }
   const related = await articleService.listRelated(article);
   if (related.length) {
     const section = document.querySelector("#relatedArticles");
-    related.forEach((item) => section.querySelector("div").appendChild(neighborLink(item, item.category || "相关文章")));
+    related.forEach(item => section.querySelector("div").appendChild(readingLink({
+      href: articleService.articleUrl(item), title: item.title, label: item.category || "相关文章"
+    })));
     section.hidden = false;
   }
 }
 
-function neighborLink(article, label, direction) {
+function readingLink({href, title, label, direction, image}) {
   const link = document.createElement("a");
-  link.dataset.direction = direction;
-  link.href = articleService.articleUrl(article);
+  if (direction) link.dataset.direction = direction;
+  link.href = href;
+  if (image) {
+    const img = document.createElement('img');
+    img.src = image; img.alt = ''; img.loading = 'lazy';
+    link.className = 'course-continuation';
+    link.append(img);
+  }
   const small = document.createElement("small");
   small.textContent = label;
   const strong = document.createElement("strong");
-  strong.textContent = article.title;
+  strong.textContent = title;
   link.append(small, strong);
   return link;
 }

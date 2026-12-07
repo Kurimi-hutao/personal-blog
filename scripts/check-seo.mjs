@@ -72,6 +72,8 @@ test('a course lesson keeps only its published neighbors and a directory link',a
     const html=await readFile(path.join(output,manifest.find(entry=>entry.slug===slug).file),'utf8');
     const nav=html.match(/<nav class="reading-next"[\s\S]*?<\/nav>/)[0];
     assert(nav.includes('href="./articles.html"'));
+    assert.match(nav, /class="course-continuation"/);
+    assert.equal(nav.includes('href="./articles.html#quantumList"'), slug.endsWith('-12'));
     assert.deepEqual([...nav.matchAll(/href="\.\/article--quantum-mechanics-lesson-(\d+)\.html"/g)].map(m=>Number(m[1])),expected);
   }
 });

@@ -1,4 +1,26 @@
 /* Generated, transparent xuan-paper artwork. Semantics remain on native controls. */
+.video-card-visual { position: relative; }
+.video-duration {
+  position: absolute; right: 10px; bottom: 10px; z-index: 3; padding: 3px 7px;
+  border-radius: 2px; background: #152520e6; color: #fff8ec;
+  font: 500 12px/1.4 system-ui,sans-serif; font-variant-numeric: tabular-nums;
+}
+#videoList .video-series { display: block; margin: 0 0 5px; color: var(--cinnabar); font: 13px/1.5 var(--font-body); }
+#videoList .video-card-copy > p { margin: 4px 0 10px; color: var(--ink-soft); font-size: 15px; line-height: 1.75; }
+#videoList .video-publication { display: block; margin-top: 8px; color: var(--ink-soft); font: 12px/1.65 var(--font-body); }
+html[data-theme] body #videoList .media-play-button {
+  display: grid; place-items: center; width: 44px; height: 44px; left: 12px; bottom: 12px;
+  color: #fff5df; background: #1b302acc; border: 1px solid currentColor; border-radius: 50%; transform: none;
+}
+html[data-theme] body #videoList .media-play-button__icon {
+  display: block; width: 12px; height: 14px; border: 0; background: currentColor;
+  clip-path: polygon(10% 0,100% 50%,10% 100%); transform: translateX(1px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-theme] body #videoList .video-card:is(:focus-visible,:hover) .media-play-button { transform: scale(.94); }
+  html[data-theme] body #videoList .video-card:is(:focus-visible,:hover) .media-play-button__icon { transform: translateX(3px); }
+  #videoList .media-play-button__icon { transition: transform 160ms ease-out; }
+}
 html:root {
   --ink-ui-play:url('./assets/ink-ui-20261105/play.webp');
   --ink-ui-pause:url('./assets/ink-ui-20261105/pause.webp');

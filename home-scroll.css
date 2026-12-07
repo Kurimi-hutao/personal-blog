@@ -188,7 +188,7 @@ html[data-theme="dark"] .home-page .spring-closing > img { visibility: hidden; }
   .home-page .spring-closing.has-wuxia-closing { height: 140px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.ink-motion-paused) .stage-paint::after,
+  html:not(.ink-motion-paused) .stage-paint.mist-entered::after { animation: stage-mist-enter 720ms ease-out both; }
   html:not(.ink-motion-paused) .home-page .spring-closing::after {
     animation: chapter-river-mist 13s ease-in-out infinite alternate;
   }
@@ -212,6 +212,7 @@ html[data-theme="dark"] .home-page .spring-closing > img { visibility: hidden; }
   }
 }
 @keyframes chapter-river-mist { from { transform: translateX(-3%) scaleX(1.04); } to { transform: translateX(3%) scaleX(1.1); } }
+@keyframes stage-mist-enter { from { opacity: 0; transform: translateX(-2%); } to { opacity: var(--river-mist); transform: none; } }
 @keyframes chapter-ink-settle { from { opacity: .55; translate: 0 9px; } to { opacity: 1; translate: 0 0; } }
 @keyframes handscroll-unroll { from { mask-position: 82% 0; } to { mask-position: 0 0; } }
 @keyframes trace-journey { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -268,9 +269,18 @@ html[data-theme="dark"] .home-page :is(.spring-branch, .mobile-peach-branch) { f
   align-self: center;
   width: 100%;
   height: clamp(84px, 13vw, 150px);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 .home-page #videos .section-heading > div { grid-area: 1 / 1; }
 .home-page #videos .section-heading > p { grid-area: 2 / 1; }
+.home-page #articles { padding-block-end: clamp(24px,3vw,44px); }
+.home-page #videos { padding-block-start: clamp(22px,3vw,42px); }
+@media (max-width:999px) {
+  .home-page #videos .section-heading > div { align-self: end; }
+  .home-page #videos .section-heading > p { align-self: start; }
+}
 .home-page #videos .section-heading h2 {
   margin: 0;
   font-size: clamp(26px, 3vw, 42px);

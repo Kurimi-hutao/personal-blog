@@ -68,14 +68,15 @@ function createHomepageArticleCard(article, index) {
   const meta = document.createElement("div");
   meta.className = "article-meta";
   const category = document.createElement("span");
-  category.textContent = article.category || "最新文章";
+  const lesson = articleService.lessonInfo(article);
+  category.textContent = lesson?.label || article.category || "最新文章";
   const time = document.createElement("time");
   time.dateTime = article.published_at;
   time.textContent = articleService.formatDate(article.published_at);
   meta.append(category, time);
 
   const title = document.createElement("h3");
-  title.textContent = article.title;
+  title.textContent = lesson?.title || article.title;
   const excerpt = document.createElement("p");
   excerpt.textContent = article.excerpt;
   const link = document.createElement("a");

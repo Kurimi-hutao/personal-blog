@@ -71,6 +71,16 @@
   }
 
   onReady(() => {
+    const stage = document.querySelector('.stage-paint');
+    if (stage && !reduced && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          stage.classList.add('mist-entered');
+          observer.disconnect();
+        }
+      }, {threshold: .2});
+      observer.observe(stage);
+    }
     Promise.resolve(window.InkLottie?.loaded).then(setupOpening);
     setupHeroParallax();
   });

@@ -140,14 +140,16 @@ function createListCard(article, pattern, copyOnly = false) {
   const meta = document.createElement("div");
   meta.className = "article-card-meta";
   const category = document.createElement("span");
-  writeSearchText(category, article.category || "随笔", pattern);
+  const lesson = articleService.lessonInfo(article);
+  if (lesson) category.className = 'course-byline';
+  writeSearchText(category, lesson?.label || article.category || "随笔", pattern);
   const time = document.createElement("time");
   time.dateTime = article.published_at || "";
   time.textContent = article.published_at ? articleService.formatDate(article.published_at) : "未定卷期";
   meta.append(category, time);
 
   const title = document.createElement("h2");
-  writeSearchText(title, article.title || "未题", pattern);
+  writeSearchText(title, lesson?.title || article.title || "未题", pattern);
   const excerpt = document.createElement("p");
   let summary = article.excerpt || "这篇文章还没有写下引子。";
   if (pattern && article.excerpt) {
@@ -238,7 +240,7 @@ function renderFilters() {
 function filteredArticles(pattern) {
   const category = categoryFilter.value;
   const filtered = allArticles.filter((article) => {
-    const fields = [article.title, article.excerpt, article.category, ...(article.tags || [])];
+    const fields = [article.title, articleService.lessonInfo(article)?.label, article.excerpt, article.category, ...(article.tags || [])];
     const matchesKeyword =
       !pattern ||
       fields.some(value => value && value.search(pattern) !== -1);
@@ -420,5 +422,14 @@ function showCourseLoadError() {
   }
 }
 
+function openLinkedDirectory() {
+  const list = document.getElementById(location.hash.slice(1));
+  const volume = list?.closest('.course-volume');
+  if (!volume) return;
+  volume.open = true;
+  volume.querySelector('summary').scrollIntoView({ block: 'nearest' });
+}
+window.addEventListener('hashchange', openLinkedDirectory);
+openLinkedDirectory();
 if (allArticles.length) renderCourseShelf(allArticles);
 loadArticles();

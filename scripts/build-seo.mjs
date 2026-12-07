@@ -22,7 +22,7 @@ export async function fetchPublished(root) {
   let last = '';
   for (;;) {
     const u = new URL('/rest/v1/articles',c.supabaseUrl);
-    u.search = new URLSearchParams({select:'id,slug,title,excerpt,content,attachments,category,tags,published_at,updated_at,content_type,video_url,video_poster,published,deleted_at,scheduled_at',published:'eq.true',deleted_at:'is.null',or:`(scheduled_at.is.null,scheduled_at.lte.${new Date().toISOString()})`,order:'id.asc',limit:'500',...(last?{id:`gt.${last}`}:{})});
+    u.search = new URLSearchParams({select:'id,slug,title,excerpt,content,attachments,category,tags,published_at,updated_at,content_type,video_url,video_poster,series_name,episode_number,duration_seconds,view_count,like_count,published,deleted_at,scheduled_at',published:'eq.true',deleted_at:'is.null',or:`(scheduled_at.is.null,scheduled_at.lte.${new Date().toISOString()})`,order:'id.asc',limit:'500',...(last?{id:`gt.${last}`}:{})});
     const r = await fetch(u,{headers:{apikey:c.supabaseAnonKey},signal:AbortSignal.timeout(30000)});
     if (!r.ok) throw new Error(`Public content read failed: HTTP ${r.status}`);
     const batch = await r.json(); if (!Array.isArray(batch)) throw new Error('Invalid public content response');
@@ -67,10 +67,11 @@ export async function buildSEO({root,output,rows,previous=[]}) {
     let html = template.replace(/<noscript>[\s\S]*?<\/noscript>/g,'').replace(/<meta property="og:type"[^>]*>/g,'').replace(/<script src=/g,'<script defer src=').replace(/<title>[\s\S]*?<\/title>/,`<title>${escape(a.title)} | 虎桃不会振刀</title>`).replace(/<meta name="description"[^>]*>/,`<meta name="description" content="${escape(description)}">`);
     html = html.replace('</head>',`<link rel="canonical" href="${url}"><meta property="og:type" content="article"><meta property="og:title" content="${escape(a.title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${escape(image)}"><script type="application/ld+json">${json(schema)}</script></head>`);
     html = replaceSlot(html, 'articleDetail',`<article id="articleDetail" data-static-slug="${escape(a.slug)}" aria-live="polite">${body}</article>`, {outer:true});
-    const neighbors = ctx.window.articleService.readingNeighbors(a, rows);
-    html = replaceSlot(html, 'readingNeighborsList', neighbors.map(({item, label, direction}) =>
-      `<a data-direction="${direction}" href="${escape(routes[item.slug])}"><small>${label}</small><strong>${escape(item.title)}</strong></a>`
-    ).join(''));
+    const neighbors = ctx.window.articleService.readingLinks(a, rows, item => routes[item.slug]);
+    html = replaceSlot(html, 'readingNeighborsList', neighbors.map(({href, title, label, direction, image}) => {
+      const art = image ? `<img src="${escape(image)}" alt="" loading="lazy">` : '';
+      return `<a data-direction="${direction}" href="${escape(href)}"${image ? ' class="course-continuation"' : ''}>${art}<small>${escape(label)}</small><strong>${escape(title)}</strong></a>`;
+    }).join(''));
     await writeFile(path.join(output,filename(a.slug)),html);
     manifest.push({url,file:filename(a.slug),slug:a.slug,lastmod:a.updated_at||a.published_at,hash:createHash('sha256').update(html).digest('hex')});
   }
@@ -80,9 +81,19 @@ export async function buildSEO({root,output,rows,previous=[]}) {
       const cover = ctx.window.articleService.articleCover(a).url;
       const poster = a.content_type==='video' ? ctx.window.articleService.videoCoverCopy(a) || a.video_poster : null;
       const img = `<img src="${escape(poster || cover)}" alt="" loading="lazy" decoding="async" width="640" height="360">`;
-      if (id==='latestArticles') return `<article class="article-card"><div class="card-visual">${img}</div><div class="card-content"><div class="article-meta"><span>${escape(a.category)}</span><time>${escape(a.published_at?.slice(0,10))}</time></div><h3>${escape(a.title)}</h3><p>${escape(a.excerpt)}</p><a href="${escape(routes[a.slug])}">展开此卷 <span>→</span></a></div></article>`;
+      const lesson = ctx.window.articleService.lessonInfo(a);
+      const byline = escape(lesson?.label || a.category);
+      const title = escape(lesson?.title || a.title);
+      if (id==='latestArticles') return `<article class="article-card"><div class="card-visual">${img}</div><div class="card-content"><div class="article-meta"><span>${byline}</span><time>${escape(a.published_at?.slice(0,10))}</time></div><h3>${title}</h3><p>${escape(a.excerpt)}</p><a href="${escape(routes[a.slug])}">展开此卷 <span>→</span></a></div></article>`;
       if (id==='latestVideos') return `<a class="home-video-card" href="${escape(routes[a.slug])}"><div class="home-video-visual">${img}</div><div><small>${escape(a.category)}</small><h3>${escape(a.title)}</h3><p>${escape(a.excerpt)}</p></div></a>`;
-      return `<a class="article-list-card" href="${escape(routes[a.slug])}"><div class="article-list-cover">${img}</div><div class="article-list-copy"><h2>${escape(a.title)}</h2><p>${escape(a.excerpt)}</p></div></a>`;
+      if (id==='videoList') {
+        const {series, duration} = ctx.window.articleService.videoMetadata(a);
+        const stamp = duration ? `<span class="video-duration" aria-label="时长 ${duration}">${duration}</span>` : '';
+        const visual = poster || (a.attachments || []).some(f => f.type?.startsWith('image/')) ? img : `<span class="video-title-card" aria-hidden="true">${title}</span>`;
+        const info = [a.published_at?.slice(0,10), `${a.view_count || 0} 次播放`, `${a.like_count || 0} 人点赞`].filter(Boolean).join(' · ');
+        return `<a class="video-card" href="${escape(routes[a.slug])}"><div class="video-card-visual">${visual}<span class="media-play-button" aria-hidden="true"><span class="media-play-button__icon"></span></span>${stamp}</div><div class="video-card-copy">${series ? `<small class="video-series">${escape(series)}</small>` : ''}<h2>${title}</h2>${a.excerpt ? `<p>${escape(a.excerpt)}</p>` : ''}<span class="video-publication">${escape(info)}</span></div></a>`;
+      }
+      return `<a class="article-list-card" href="${escape(routes[a.slug])}"><div class="article-list-cover">${img}</div><div class="article-list-copy"><div class="article-card-meta"><span${lesson ? ' class="course-byline"' : ''}>${byline}</span><time>${escape(a.published_at?.slice(0,10))}</time></div><h2>${title}</h2><p>${escape(a.excerpt)}</p></div></a>`;
     }).join('') || '<p class="article-state">此处尚未落笔，先去<a href="./articles.html">别卷看看</a>。</p>';
     html = replaceSlot(html,id,cards).replace(`id="${id}"`, `id="${id}" data-prerendered="true"`);
     if (file==='index.html') {
