@@ -43,7 +43,7 @@ async function main() {
       const results = await page.locator('.catalog-results').boundingBox();
       assert(width >= 1200 ? shelf.x + shelf.width <= results.x : shelf.y + shelf.height <= results.y + 1);
       await page.goto('http://localhost:8000/index.html');
-      await page.locator('#linksToggle').scrollIntoViewIfNeeded();
+      await page.locator('.station-summary').first().scrollIntoViewIfNeeded();
       for (const icon of await page.locator('#stationFavorites img').all()) await icon.evaluate(img => img.decode());
       await page.locator('#stationFavorites img').first().evaluate(img => { img.src = '/missing-logo.png'; });
       await page.waitForFunction(() => document.querySelector('#stationFavorites .friend-logo:empty')?.dataset.initial);

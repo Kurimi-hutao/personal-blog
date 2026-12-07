@@ -1,3 +1,27 @@
+.article-body .reading-code {
+  display: grid; grid-template-columns: minmax(0,1fr);
+  margin: 1.4em 0; border: 1px solid var(--line);
+}
+.reading-code .code-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-inline: 14px 6px; background: var(--paper-deep); color: var(--ink-soft);
+  font: 13px/1.5 var(--font-body);
+}
+.reading-code .code-toolbar:empty { display: none; }
+.code-toolbar .code-language { padding-block: 6px; font: 500 13px/1.5 ui-monospace,monospace; }
+.code-toolbar button {
+  margin-inline-start: auto; min-height: 40px; padding: 6px 10px;
+  color: var(--ink); background: transparent; border: 0; cursor: pointer; font: inherit;
+}
+.code-toolbar button:is(:hover,:focus-visible) { color: var(--cinnabar); text-decoration: underline; }
+.article-body .reading-code pre { grid-area: 2 / 1; min-width: 0; margin: 0; white-space: pre; }
+@media (max-width: 700px) {
+  .reading-code.more-code-right::after {
+    content: ""; grid-area: 2 / 1; justify-self: end; width: 18px; z-index: 1; pointer-events: none;
+    background: linear-gradient(to right,transparent,color-mix(in srgb,var(--ink) 85%,transparent));
+    border-inline-end: 2px solid color-mix(in srgb,var(--paper) 55%,transparent);
+  }
+}
 /* A small ink mark identifies the destination after a chapter jump. */
 #articleDetail .article-body :is(h1,h2,h3):target {
   position: relative;

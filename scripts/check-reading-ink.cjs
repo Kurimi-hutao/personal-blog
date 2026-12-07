@@ -3,6 +3,15 @@ const {webcrypto}=require('node:crypto');
 const ctx={window:{},crypto:webcrypto,TextEncoder,Uint8Array};vm.createContext(ctx);
 for(const f of ['markdown.js','article-content-repairs.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
 const md=ctx.window.blogMarkdown;
+test('fenced samples preserve their language, whitespace and literal markup', () => {
+  const html = md.render('````html example\n  <em>&\n```\n\n````\nAfter');
+  assert.match(html, /class="code-language">html<\/span>/);
+  assert.ok(html.includes('<pre><code>  &lt;em&gt;&amp;\n```\n\n</code></pre>'));
+  assert.ok(html.endsWith('<p>After</p>'));
+  assert.ok(md.render('~~~<sample>\nvalue').includes('&lt;sample&gt;</span>'));
+  assert.ok(md.render('~~~\nvalue').includes('<pre><code>value</code></pre>'));
+  assert.ok(!md.render('```\n```').includes('code-language'));
+});
 test('only matching first title is removed',()=>{
  assert.equal(md.withoutDuplicateTitle('# Same title\n\n## Chapter','Same title'),'## Chapter');
  for(const text of ['# Another title\n','Intro\n# Same title','```\n# Same title\n```'])assert.equal(md.withoutDuplicateTitle(text,'Same title'),text);

@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="虎桃不会振刀 RSS" href="./rss.xml" />
     <title>虎桃不会振刀 | 一卷桃花江湖</title>
-    <link rel="stylesheet" href="./page-index.bundle.css?v=394d6ef9fc3d" />
+    <link rel="stylesheet" href="./page-index.bundle.css?v=5b36035774b4" />
     <script defer src="./site-footer.js?v=20261007-1"></script>
       <link rel="icon" href="./assets/visual-refresh/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/visual-refresh/favicon-32.png" />
@@ -171,8 +171,8 @@
           <img src="./assets/journey-ink/c1-station-desktop.webp" alt="" width="1800" height="600" loading="lazy" />
         </picture>
         <div class="station-favorites" id="stationFavorites" aria-label="常用入口"></div>
-        <div class="links-collapsible" id="linksCollapsible" hidden>
-        <details class="friend-group">
+        <div class="station-categories" id="stationCategories">
+        <details class="friend-group" name="station-category">
           <summary class="station-summary">
             <h3>视频平台</h3><span class="station-count">8 处</span>
             <span class="station-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -213,7 +213,7 @@
           </div>
         </details>
 
-        <details class="friend-group">
+        <details class="friend-group" name="station-category">
           <summary class="station-summary">
             <h3>AI 工具</h3><span class="station-count">7 处</span>
             <span class="station-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -250,7 +250,7 @@
           </div>
         </details>
 
-        <details class="friend-group">
+        <details class="friend-group" name="station-category">
           <summary class="station-summary">
             <h3>AI 音视频创作</h3><span class="station-count">4 处</span>
             <span class="station-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -274,9 +274,7 @@
             </a>
           </div>
         </details>
-        <button class="station-collapse" id="linksCollapseBottom" type="button">收起分类 ↑</button>
         </div>
-        <button class="links-toggle reveal" id="linksToggle" type="button" aria-expanded="false" aria-controls="linksCollapsible">浏览全部分类 ↓</button>
       </section>
 
       <section class="about-section" id="about">
@@ -302,15 +300,19 @@
         </div>
         <div class="achievement-layout">
           <div class="achievement-copy">
-            <p class="achievement-status" id="achievementStatus" role="status">正在读取签到记录……</p>
-            <ol class="checkin-trail" id="checkinTrail" aria-label="连续七日足迹"></ol>
+            <p class="checkin-tally" id="achievementStatus" role="status">连续签到 <strong id="checkinStreak">0</strong> 天</p>
+            <ol class="checkin-trail" id="checkinTrail" aria-label="连续签到足迹"></ol>
             <button class="ink-button" id="checkinButton" type="button">今日签到</button>
+            <p id="checkinFeedback" role="alert" hidden></p>
           </div>
+          <div class="achievement-collection">
+            <p class="checkin-tally" id="checkinTotal">累计签到 <strong>0</strong> 天</p>
             <div class="achievement-cards" id="achievementCards">
               <article><img src="./assets/journey-ink/small/a1-achievement-first-steps.webp" srcset="./assets/journey-ink/small/a1-achievement-first-steps.webp 96w, ./assets/journey-ink/a1-achievement-first-steps.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>初入江湖</strong><span>完成首次签到</span><small class="achievement-progress">未解锁 · 0/1</small></div></article>
               <article><img src="./assets/journey-ink/small/a2-achievement-peach-regular.webp" srcset="./assets/journey-ink/small/a2-achievement-peach-regular.webp 96w, ./assets/journey-ink/a2-achievement-peach-regular.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>桃林常客</strong><span>连续签到 3 天</span><small class="achievement-progress">未解锁 · 0/3</small></div></article>
               <article><img src="./assets/journey-ink/small/a3-achievement-weathered-traveler.webp" srcset="./assets/journey-ink/small/a3-achievement-weathered-traveler.webp 96w, ./assets/journey-ink/a3-achievement-weathered-traveler.webp 384w" sizes="80px" alt="" width="80" height="80" loading="lazy" /><div><strong>风雨故人</strong><span>累计签到 7 天</span><small class="achievement-progress">未解锁 · 0/7</small></div></article>
             </div>
+          </div>
         </div>
       </section>
 
@@ -380,11 +382,11 @@
     <script defer src="./ink-assets.js?v=20261119-video-covers"></script>
     <script defer src="./content-cache.js?v=20261015"></script>
     <script defer src="./works-data.js?v=20261019-perf-1"></script>
-    <script defer src="./theme.js?v=20261206-ink"></script>
+    <script defer src="./theme.js?v=20261207-search"></script>
     <script defer src="./motion-core.js?v=20261206-scenes"></script>
     <script defer src="./blossoms.js?v=20261206-peach"></script>
     <script defer src="./ink-particles.js?v=20261127"></script>
-    <script defer src="./script.js?v=20261207-course-reading"></script>
+    <script defer src="./script.js?v=20261207-station-checkin"></script>
     <script defer src="./motion-home.js?v=20261207-course-reading"></script>
     <script defer src="./mobile-interactions.js?v=20261015-assets-4"></script>
     <script defer src="./mobile-botanicals.js?v=20261019-ink"></script>

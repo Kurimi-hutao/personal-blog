@@ -62,50 +62,29 @@ test('ink loading appears once per tab, and never animates for reduced motion', 
   assert.equal(displays, 1, 'reduced-motion visit');
 });
 
-test('station rapid toggling settles correctly and footer collapse restores focus', async () => {
+test('station categories open natively and Escape returns focus to the active heading', () => {
+  const html = read('index.html');
+  assert.equal((html.match(/<details class="friend-group" name="station-category">/g) || []).length, 3);
   const source = read('script.js');
-  const begin = source.indexOf('function setupLinksToggle() {');
+  const begin = source.indexOf('function setupStationCategories() {');
   const end = source.indexOf('\nif (hasGsap && finePointer', begin);
   assert(begin >= 0 && end > begin);
-  const handlers = {};
-  const attributes = {};
+  let onKey;
   let focused = false;
-  const button = {
-    textContent: '',
-    setAttribute(k, v) { attributes[k] = v; },
-    addEventListener(k, fn) { handlers[k] = fn; },
-    focus() { focused = true; },
-    scrollIntoView() {},
-  };
+  const group = { open: true, querySelector: () => ({ focus() { focused = true; } }) };
   const panel = {
-    hidden: true, inert: false, scrollHeight: 300, fakeHeight: 0,
-    style: { removeProperty() {} },
     querySelectorAll: () => [],
-    getBoundingClientRect() { return { height: this.fakeHeight }; },
-    animate(frames) {
-      this.fakeHeight = parseFloat(frames[1].height);
-      return { cancel() {}, finished: Promise.resolve() };
-    },
+    addEventListener(type, listener) { if (type === 'keydown') onKey = listener; },
   };
-  const section = { querySelectorAll: () => [], classList: { toggle() {} } };
-  const bottom = { addEventListener(k, fn) { handlers.bottom = fn; } };
-  const document = {
-    querySelector: q => ({
-      '.links-section': section, '#linksToggle': button,
-      '#linksCollapsible': panel, '#linksCollapseBottom': bottom,
-    })[q] || null,
-  };
-  vm.runInNewContext(source.slice(begin, end) + '\nsetupLinksToggle();', {
-    document, reducedMotion: false,
-  });
-  handlers.click(); handlers.click(); handlers.click();
-  for (let n = 0; n < 8; n++) await Promise.resolve();
-  assert.equal(attributes['aria-expanded'], 'true');
-  assert.equal(panel.hidden, false);
-  handlers.bottom();
-  for (let n = 0; n < 8; n++) await Promise.resolve();
-  assert.equal(attributes['aria-expanded'], 'false');
-  assert.equal(panel.hidden, true);
+  const document = { querySelector: selector => ({
+    '.links-section': { querySelectorAll: () => [] }, '#stationCategories': panel,
+  })[selector] || null };
+  vm.runInNewContext(source.slice(begin, end) + '\nsetupStationCategories();', { document });
+  const event = { target: { closest: () => group }, preventDefault() {} };
+  onKey({ ...event, key: 'Tab' });
+  assert.equal(group.open, true);
+  onKey({ ...event, key: 'Escape' });
+  assert.equal(group.open, false);
   assert.equal(focused, true);
 });
 

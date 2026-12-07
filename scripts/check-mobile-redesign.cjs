@@ -93,15 +93,13 @@ fs.mkdirSync(out, {recursive: true});
           await page.locator('#articles').scrollIntoViewIfNeeded();
           if (width === 390) await page.locator('#articles').screenshot({path: path.join(out, `articles-${theme}.png`)});
           assert.equal(await page.locator('#stationFavorites .friend-card').count(), 6);
-          await page.locator('#linksToggle').click();
           await page.locator('.friend-group').first().locator('summary').click();
           await page.waitForTimeout(350);
           assert(await page.locator('.friend-group .friend-card').first().isVisible());
           await fit();
           if (width === 390) await page.locator('#links').screenshot({path: path.join(out, `station-${theme}.png`)});
-          await page.locator('#linksCollapseBottom').click();
-          await page.waitForTimeout(300);
-          assert(await page.locator('#linksCollapsible').isHidden());
+          await page.locator('.friend-group[open] summary').press('Escape');
+          assert.equal(await page.locator('.friend-group[open]').count(), 0);
         }
         // Homepage and archive playback controls are round at every viewport.
         for (const file of ['index.html', 'videos.html']) {

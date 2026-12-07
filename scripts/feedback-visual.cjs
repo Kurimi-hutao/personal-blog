@@ -12,7 +12,7 @@ for(const width of [1920,390])for(const theme of ['light','dark']){
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://127.0.0.1:8123/${file}.html${file==='article'?'?slug=review-0':''}`,{waitUntil:'domcontentloaded'});await page.waitForTimeout(file==='pet'?6000:1500);await page.evaluate(()=>document.fonts.ready);
   if(file==='pet'&&await page.locator('#petEntrySkip').isVisible())await page.locator('#petEntrySkip').click();
-  if(file==='index')await page.locator('#linksToggle').click();
+  if(file==='index')await page.locator('.station-summary').first().click();
   for(let y=0;y<await page.evaluate(()=>document.documentElement.scrollHeight);y+=800){await page.evaluate(y=>scrollTo(0,y),y);await page.waitForTimeout(80)}
   await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:`${out}/${file}-${width}-${theme}.png`,fullPage:true});
   const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,broken:[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src),brand:document.querySelector('.brand-icon')?.getAttribute('src'),theme:document.documentElement.dataset.theme,background:getComputedStyle(document.body).backgroundImage}));

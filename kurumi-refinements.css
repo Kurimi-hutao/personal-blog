@@ -162,3 +162,34 @@
   .kurumi-page .kurumi-gallery-section .scene-gallery::before { content: none; }
   .kurumi-page .scene-gallery p { margin: 8px 0 0; }
 }
+
+/* Keep the artwork and its caption in one frame when turning between formats. */
+.kurumi-page .image-lightbox {
+  box-sizing: border-box; width: min(1040px, calc(100% - 28px));
+  max-height: calc(var(--visual-viewport-height, 100dvh) - 16px);
+  padding: 50px 0 0; overflow: auto; color: #f7eedb;
+}
+.kurumi-page .image-lightbox .lightbox-close { top: 0; right: 0; z-index: 1; }
+.gallery-sheet { display: grid; height: min(70dvh, calc(var(--visual-viewport-height, 100dvh) - 145px)); touch-action: pan-y pinch-zoom; }
+.kurumi-page .gallery-sheet img {
+  grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; max-height: none;
+  object-fit: contain; transition: none;
+}
+.gallery-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-top: 1px solid #c3b89c70; margin-top: 12px; padding: 4px 2px;
+}
+.gallery-legend { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.gallery-title { font: 500 clamp(16px, 2vw, 22px)/1.4 var(--ink-reading,serif); letter-spacing: .05em; }
+.gallery-count { color: #d4c9af; font: 13px/1.5 system-ui,sans-serif; font-variant-numeric: tabular-nums; }
+.gallery-turns { display: flex; flex: none; gap: 5px; }
+.gallery-turns[hidden] { display: none; }
+.gallery-turns button {
+  width: 44px; height: 44px; border: 1px solid #b7ab8e80; border-radius: 2px;
+  background: transparent; color: inherit; font: 22px/1 Georgia,serif; cursor: pointer;
+}
+.gallery-turns button:is(:hover,:focus-visible) { border-color: currentColor; background: #f8edcf14; }
+@media (max-width: 620px) {
+  .gallery-sheet { height: min(108vw, 62dvh, calc(var(--visual-viewport-height, 100dvh) - 145px)); }
+  .kurumi-page .gallery-strip { padding: 8px 10px; }
+}

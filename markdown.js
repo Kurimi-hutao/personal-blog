@@ -41,7 +41,8 @@
     const output = [];
     let paragraph = [];
     let listType = "";
-    let inCode = false;
+    let fence = "";
+    let language = "";
     let code = [];
     let headingIndex = 0;
     let tableEnd = -1;
@@ -58,20 +59,27 @@
       listType = "";
     };
 
+    const flushCode = (closed) => {
+      const source = code.join("\n") + (closed && code.length ? "\n" : "");
+      const label = language ? `<span class="code-language">${escapeHtml(language)}</span>` : "";
+      output.push(`<div class="reading-code"><div class="code-toolbar">${label}</div><pre><code>${escapeHtml(source)}</code></pre></div>`);
+      fence = "";
+      code = [];
+    };
+
     lines.forEach((line, index) => {
       if (index <= tableEnd) return;
-      if (line.startsWith("```")) {
-        flushParagraph();
-        closeList();
-        if (inCode) {
-          output.push(`<pre><code>${escapeHtml(code.join("\n"))}</code></pre>`);
-          code = [];
-        }
-        inCode = !inCode;
+      const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+      if (fence) {
+        if (marker && marker[1].startsWith(fence) && !marker[2].trim()) flushCode(true);
+        else code.push(line);
         return;
       }
-      if (inCode) {
-        code.push(line);
+      if (marker) {
+        flushParagraph();
+        closeList();
+        fence = marker[1];
+        language = marker[2].trim().split(/\s+/, 1)[0];
         return;
       }
 
@@ -128,7 +136,7 @@
     });
     flushParagraph();
     closeList();
-    if (inCode && code.length) output.push(`<pre><code>${escapeHtml(code.join("\n"))}</code></pre>`);
+    if (fence) flushCode(false);
     return output.join("");
   }
 

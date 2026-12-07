@@ -2,7 +2,11 @@
   'use strict';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const lightbox = document.querySelector('#imageLightbox');
-  const lightboxImage = lightbox.querySelector('img');
+  const sheet = lightbox.querySelector('.gallery-sheet');
+  const gallery = [...document.querySelectorAll('.kurumi-art-grid [data-gallery-src]')];
+  const turns = lightbox.querySelector('.gallery-turns');
+  const caption = lightbox.querySelector('.gallery-title');
+  const count = lightbox.querySelector('.gallery-count');
   const header = document.querySelector('.site-header');
   const hero = document.querySelector('.kurumi-page-hero');
   const media = document.querySelector('.kurumi-hero-media');
@@ -92,20 +96,75 @@
   window.addEventListener('pageshow', () => { suspended = false; refresh(); });
   window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 30), { passive: true });
 
+  let current;
+  let closing = false;
+  function showPicture(button) {
+    current = button;
+    const index = gallery.indexOf(button);
+    const grouped = index !== -1;
+    turns.hidden = !grouped;
+    caption.textContent = button.closest('figure')?.querySelector('figcaption')?.textContent || button.dataset.galleryAlt;
+    count.textContent = grouped ? (index + 1) + ' / ' + gallery.length : '';
+    const image = new Image();
+    image.alt = button.dataset.galleryAlt;
+    const previous = sheet.querySelector('img:last-child');
+    const fade = previous && lightbox.open && !reduced.matches && !userPaused;
+    if (fade) {
+      previous.setAttribute('aria-hidden', 'true');
+      sheet.replaceChildren(previous, image);
+      const reveal = () => {
+        if (image !== sheet.lastElementChild) return;
+        previous.remove();
+      };
+      image.style.opacity = '0';
+      image.onload = () => {
+        if (image !== sheet.lastElementChild) return;
+        image.style.opacity = '1';
+        if (reduced.matches || userPaused) { reveal(); return; }
+        image.animate([{ opacity: 0 }, { opacity: 1 }], 150);
+        previous.animate([{ opacity: 1 }, { opacity: 0 }], 150).finished.then(reveal, reveal);
+      };
+      image.onerror = () => { image.style.opacity = '1'; reveal(); };
+    } else {
+      sheet.replaceChildren(image);
+    }
+    image.src = button.dataset.gallerySrc;
+  }
+  function turnPage(step) {
+    const index = gallery.indexOf(current);
+    if (!closing && index !== -1) showPicture(gallery[(index + step + gallery.length) % gallery.length]);
+  }
   document.querySelectorAll('[data-gallery-src]').forEach(button => {
     button.addEventListener('click', () => {
-      lightboxImage.style.opacity = '0';
-      lightboxImage.onload = () => { lightboxImage.style.opacity = '1'; };
-      lightboxImage.onerror = () => { lightboxImage.style.opacity = '1'; };
-      lightboxImage.src = button.dataset.gallerySrc;
-      lightboxImage.alt = button.dataset.galleryAlt;
+      showPicture(button);
       lightbox.showModal();
       document.documentElement.classList.add('gallery-dialog-open');
-      if (lightboxImage.complete) lightboxImage.style.opacity = '1';
       refresh();
     });
   });
-  let closing = false;
+  turns.addEventListener('click', event => {
+    const button = event.target.closest('[data-step]');
+    if (button) turnPage(Number(button.dataset.step));
+  });
+  lightbox.addEventListener('keydown', event => {
+    if (!turns.hidden && !event.altKey && !event.ctrlKey && !event.metaKey &&
+        (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      turnPage(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  let swipe;
+  sheet.addEventListener('touchstart', event => {
+    swipe = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  sheet.addEventListener('touchcancel', () => { swipe = null; });
+  sheet.addEventListener('touchend', event => {
+    if (!swipe || event.touches.length) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - swipe.clientX, dy = end.clientY - swipe.clientY;
+    swipe = null;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) turnPage(dx < 0 ? 1 : -1);
+  }, { passive: true });
   function closeGallery() {
     if (closing || !lightbox.open) return;
     closing = true;
@@ -118,7 +177,12 @@
   lightbox.addEventListener('cancel', event => { event.preventDefault(); closeGallery(); });
   lightbox.querySelector('.lightbox-close').addEventListener('click', closeGallery);
   lightbox.addEventListener('click', event => { if (event.target === lightbox) closeGallery(); });
-  lightbox.addEventListener('close', refresh);
+  lightbox.addEventListener('close', () => {
+    current?.focus({ preventScroll: true });
+    current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    swipe = null;
+    refresh();
+  });
 
   // MotionCore owns gallery reveals; avoid competing observers and hidden text.
   if (window.gsap && !reduced.matches) {

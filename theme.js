@@ -245,12 +245,18 @@
       updateSearchStatus(searchableWorks ? '暂时连不上，先翻翻已存的篇章。' : '文章与视频暂时无法读取，仍可搜索站内作品。', true);
     } finally {
       clearTimeout(timer); searchPending = false;
-      if (searchDialog.open) renderSearchResults(searchInput.value);
+      if (searchDialog.open) {
+        const focused = searchResults.contains(document.activeElement) && document.activeElement.closest('a.site-result');
+        renderSearchResults(searchInput.value);
+        if (focused) {
+          const replacement = Array.from(searchResults.querySelectorAll('a.site-result')).find(link => link.href === focused.href);
+          (replacement || searchInput).focus({ preventScroll: true });
+        }
+      }
     }
   }
   let searchClosing = false;
   let searchReturnFocus = null;
-  let searchResultAnimation = null;
   let bookmarksMode = false;
   const bookmarksButton = searchDialog.querySelector('[data-search-bookmarks]');
 
@@ -317,125 +323,160 @@
     return work.content_type === "work" ? "作品" : work.content_type === "video" ? "视频" : "文章";
   }
 
+  function highlighted(text, pattern) {
+    const fragment = document.createDocumentFragment();
+    let start = 0;
+    for (const match of text.matchAll(pattern)) {
+      fragment.append(text.slice(start, match.index));
+      const mark = document.createElement('mark');
+      mark.textContent = match[0];
+      fragment.append(mark);
+      start = match.index + match[0].length;
+    }
+    fragment.append(text.slice(start));
+    return fragment;
+  }
+
+  function searchMatch(work, pattern, keyword) {
+    if (searchType !== 'all' && (work.content_type || 'article') !== searchType) return null;
+    const lesson = window.articleService?.lessonInfo?.(work);
+    const rawTitle = work.title || '';
+    const displayTitle = lesson?.title || rawTitle;
+    const title = displayTitle.search(pattern) < 0 && rawTitle.search(pattern) >= 0 ? rawTitle : displayTitle;
+    const byline = lesson?.label || work.category || '随笔';
+    const titleIndex = title.search(pattern);
+    const category = work.category || '';
+    const tags = (work.tags || []).filter(tag => typeof tag === 'string' && tag.search(pattern) >= 0);
+    const categoryHit = category.search(pattern) >= 0;
+    const metaHit = byline.search(pattern) >= 0 || categoryHit || tags.length > 0;
+    const excerpt = (work.excerpt || '').replace(/\s+/g, ' ').trim();
+    const hit = excerpt.search(pattern);
+    if (titleIndex < 0 && !metaHit && hit < 0) return null;
+
+    let context = '';
+    if (tags.length) {
+      context = tags.map(tag => '# ' + tag).join('  ');
+    } else if (category !== byline && categoryHit) {
+      context = category;
+    } else if (excerpt) {
+      const start = Math.max(hit, 0);
+      const left = Array.from(excerpt.slice(0, start));
+      const tail = Array.from(excerpt.slice(start));
+      const limit = Math.max(46, Array.from(keyword).length);
+      context = (left.length > 15 ? '…' : '') + left.slice(-15).join('') +
+        tail.slice(0, limit).join('') + (tail.length > limit ? '…' : '');
+    }
+    const rank = title.toLowerCase() === keyword ? 0 : titleIndex === 0 ? 1 : titleIndex > 0 ? 2 : metaHit ? 3 : 4;
+    return {work, title, byline, context, rank};
+  }
+
   function renderSearchResults(query) {
-    searchResultAnimation?.cancel();
-    const previousItems = Array.from(searchResults.children);
     const keyword = query.trim().toLowerCase();
-    const draw = () => {
-      typeFilters.hidden = bookmarksMode;
-      searchResults.replaceChildren();
-      if (bookmarksMode) {
-        let bookmarks = [];
-        try { bookmarks = JSON.parse(localStorage.getItem('hutao-bookmarked-articles') || '[]'); } catch {}
-        const matches = bookmarks.filter(item => [item.title, item.category, ...(item.tags || [])].join(' ').toLowerCase().includes(keyword));
-        const caption = document.createElement('p'); caption.className = 'site-search-caption';
-        caption.textContent = `我的收藏 · ${matches.length} / ${bookmarks.length} 篇（当前浏览器）`;
-        searchResults.append(caption);
-        if (!matches.length) {
-          const empty = document.createElement('div'); empty.className = 'bookmark-empty';
-          const image = document.createElement('img'); image.src = new URL('assets/journey-ink/g1-bookmarks-empty.webp', scriptBase).href;
-          image.alt = ''; image.width = 180; image.height = 120;
-          const title = document.createElement('strong'); title.textContent = bookmarks.length ? '这一卷，尚未寻得' : '书箧尚空，等一卷心头好';
-          const copy = document.createElement('p'); copy.textContent = bookmarks.length ? '试试其他关键词，或查看全部收藏。' : '阅读文章时点击“收藏此卷”，下次便能在这里重逢。';
-          const browse = document.createElement('a'); browse.href = './articles.html'; browse.textContent = '去文章里逛逛 →';
-          empty.append(image, title, copy);
-          if (keyword) {
-            const clear = document.createElement('button'); clear.type = 'button'; clear.textContent = '清空关键词';
-            clear.onclick = () => { searchInput.value = ''; searchInput.focus(); renderSearchResults(''); };
-            empty.append(clear);
-          }
-          empty.append(browse); searchResults.append(empty);
-        }
-        matches.forEach(item => {
-          const row = document.createElement('div'); row.className = 'bookmark-row';
-          const link = document.createElement('a'); link.href = `./article.html?slug=${encodeURIComponent(item.slug)}`;
-          const title = document.createElement('strong'); title.textContent = item.title; link.append(title);
-          const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '移除'; remove.setAttribute('aria-label', `移除收藏：${item.title}`);
-          remove.onclick = () => {
-            try { localStorage.setItem('hutao-bookmarked-articles', JSON.stringify(bookmarks.filter(saved => saved.id !== item.id))); } catch {}
-            window.dispatchEvent(new Event('bookmarkschange')); renderSearchResults(searchInput.value);
-          };
-          row.append(link, remove); searchResults.append(row);
-        });
-        return;
-      }
-      if (!keyword) {
+    typeFilters.hidden = bookmarksMode;
+    searchResults.replaceChildren();
+    if (bookmarksMode) {
       let bookmarks = [];
-      try {
-        bookmarks = JSON.parse(localStorage.getItem("hutao-bookmarked-articles") || "[]");
-      } catch {}
-      if (!bookmarks.length) {
-        window.InkAssets?.state(searchResults, { title: '翻开一卷江湖', detail: '输入关键词开始搜索，也可以使用快捷入口。' });
-        const browse = document.createElement('a'); browse.className = 'search-browse'; browse.href = './articles.html'; browse.textContent = '先去翻翻文章 →'; searchResults.append(browse);
-        return;
-      }
-      const heading = document.createElement("p");
-      heading.className = "site-search-caption";
-      heading.textContent = "最近收藏";
-      searchResults.appendChild(heading);
-      bookmarks.slice(0, 4).forEach((item) => {
-        const link = document.createElement("a");
-        link.href = `./article.html?slug=${encodeURIComponent(item.slug)}`;
-        link.innerHTML = `<span>收藏</span><strong></strong><small>继续阅读 →</small>`;
-        link.querySelector("strong").textContent = item.title;
-        searchResults.appendChild(link);
-      });
-      const all = document.createElement('button'); all.type = 'button'; all.className = 'bookmark-all'; all.textContent = `查看全部收藏（${bookmarks.length}）`;
-      all.onclick = showBookmarks; searchResults.append(all);
-      return;
-      }
-      const allMatches = [...localWorks(), ...(searchableWorks || [])].filter(work => {
-        const text = [work.title, work.excerpt, work.category, ...(work.tags || [])].join(' ').toLowerCase();
-        return (searchType === 'all' || (work.content_type || 'article') === searchType) && text.includes(keyword);
-      });
-      const matches = allMatches.slice(0, searchLimit);
-      const count = document.createElement('p'); count.className = 'site-search-caption';
-      count.textContent = `找到 ${allMatches.length} 项内容`; searchResults.append(count);
+      try { bookmarks = JSON.parse(localStorage.getItem('hutao-bookmarked-articles') || '[]'); } catch {}
+      const matches = bookmarks.filter(item => [item.title, item.category, ...(item.tags || [])].join(' ').toLowerCase().includes(keyword));
+      const caption = document.createElement('p'); caption.className = 'site-search-caption';
+      caption.textContent = `我的收藏 · ${matches.length} / ${bookmarks.length} 篇（当前浏览器）`;
+      searchResults.append(caption);
       if (!matches.length) {
+        const empty = document.createElement('div'); empty.className = 'bookmark-empty';
+        const image = document.createElement('img'); image.src = new URL('assets/journey-ink/g1-bookmarks-empty.webp', scriptBase).href;
+        image.alt = ''; image.width = 180; image.height = 120;
+        const title = document.createElement('strong'); title.textContent = bookmarks.length ? '这一卷，尚未寻得' : '书箧尚空，等一卷心头好';
+        const copy = document.createElement('p'); copy.textContent = bookmarks.length ? '试试其他关键词，或查看全部收藏。' : '阅读文章时点击“收藏此卷”，下次便能在这里重逢。';
+        const browse = document.createElement('a'); browse.href = './articles.html'; browse.textContent = '去文章里逛逛 →';
+        empty.append(image, title, copy);
+        if (keyword) {
+          const clear = document.createElement('button'); clear.type = 'button'; clear.textContent = '清空关键词';
+          clear.onclick = () => { searchInput.value = ''; searchInput.focus(); renderSearchResults(''); };
+          empty.append(clear);
+        }
+        empty.append(browse); searchResults.append(empty);
+      }
+      matches.forEach(item => {
+        const row = document.createElement('div'); row.className = 'bookmark-row';
+        const link = document.createElement('a'); link.href = `./article.html?slug=${encodeURIComponent(item.slug)}`;
+        const title = document.createElement('strong'); title.textContent = item.title; link.append(title);
+        const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '移除'; remove.setAttribute('aria-label', `移除收藏：${item.title}`);
+        remove.onclick = () => {
+          try { localStorage.setItem('hutao-bookmarked-articles', JSON.stringify(bookmarks.filter(saved => saved.id !== item.id))); } catch {}
+          window.dispatchEvent(new Event('bookmarkschange')); renderSearchResults(searchInput.value);
+        };
+        row.append(link, remove); searchResults.append(row);
+      });
+      return;
+    }
+    if (!keyword) {
+    let bookmarks = [];
+    try {
+      bookmarks = JSON.parse(localStorage.getItem("hutao-bookmarked-articles") || "[]");
+    } catch {}
+    if (!bookmarks.length) {
+      window.InkAssets?.state(searchResults, { title: '翻开一卷江湖', detail: '输入关键词开始搜索，也可以使用快捷入口。' });
+      const browse = document.createElement('a'); browse.className = 'search-browse'; browse.href = './articles.html'; browse.textContent = '先去翻翻文章 →'; searchResults.append(browse);
+      return;
+    }
+    const heading = document.createElement("p");
+    heading.className = "site-search-caption";
+    heading.textContent = "最近收藏";
+    searchResults.appendChild(heading);
+    bookmarks.slice(0, 4).forEach((item) => {
+      const link = document.createElement("a");
+      link.href = `./article.html?slug=${encodeURIComponent(item.slug)}`;
+      link.innerHTML = `<span>收藏</span><strong></strong><small>继续阅读 →</small>`;
+      link.querySelector("strong").textContent = item.title;
+      searchResults.appendChild(link);
+    });
+    const all = document.createElement('button'); all.type = 'button'; all.className = 'bookmark-all'; all.textContent = `查看全部收藏（${bookmarks.length}）`;
+    all.onclick = showBookmarks; searchResults.append(all);
+    return;
+    }
+
+    const literal = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(literal, 'giu');
+    const allMatches = [...localWorks(), ...(searchableWorks || [])]
+      .map(work => searchMatch(work, pattern, keyword)).filter(Boolean).sort((a, b) => a.rank - b.rank);
+    const count = document.createElement('p');
+    count.className = 'site-search-caption';
+    count.textContent = `找到 ${allMatches.length} 项内容`;
+    searchResults.append(count);
+    if (!allMatches.length) {
       window.InkAssets?.state(searchResults, { title: '未寻得合卷内容', detail: `没有找到与“${keyword}”相关的内容，换个关键词试试。`, action: '清空关键词', onAction: () => { searchInput.value = ''; searchInput.focus(); renderSearchResults(''); } });
       return;
-      }
-      matches.forEach((work) => {
-      const link = document.createElement("a");
+    }
+    for (const {work, title, byline, context} of allMatches.slice(0, searchLimit)) {
+      const link = document.createElement('a');
+      link.className = 'site-result';
       link.href = work.searchUrl || window.articleService?.articleUrl(work) || `./article.html?slug=${encodeURIComponent(work.slug)}`;
-      link.innerHTML = `<span></span><strong></strong><small></small>`;
-      link.querySelector("span").textContent = workTypeLabel(work);
-      link.querySelector("strong").textContent = work.title;
-      link.querySelector("small").textContent = work.category || "随笔";
-      searchResults.appendChild(link);
-      });
-      if (allMatches.length > searchLimit) {
-        const more = document.createElement('button'); more.type = 'button'; more.className = 'search-more';
-        more.textContent = `查看全部结果（${allMatches.length}）`;
-        more.onclick = () => { searchLimit = allMatches.length; renderSearchResults(searchInput.value); };
-        searchResults.append(more);
+      const type = document.createElement('span');
+      type.textContent = workTypeLabel(work);
+      const meta = document.createElement('small');
+      meta.append(highlighted(byline, pattern));
+      const heading = document.createElement('strong');
+      heading.append(highlighted(title, pattern));
+      link.append(type, meta, heading);
+      if (context) {
+        const detail = document.createElement('p');
+        detail.className = 'site-result-context';
+        detail.append(highlighted(context, pattern));
+        link.append(detail);
       }
-    };
-
-    const reduced = reducedMotionQuery.matches;
-    if (!previousItems.length || reduced) {
-      draw();
-    } else {
-      searchResultAnimation = searchResults.animate(
-        [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 90, easing: "ease-out", fill: "forwards" },
-      );
-      searchResultAnimation.onfinish = () => {
-        draw();
-        // The outgoing animation belongs to the parent; release its opacity
-        // before animating the newly inserted children.
-        searchResultAnimation.cancel();
-        searchResultAnimation = null;
-        Array.from(searchResults.children).forEach((item, index) => {
-          item.animate(
-            [
-              { opacity: 0, transform: "translate3d(0,8px,0)" },
-              { opacity: 1, transform: "translate3d(0,0,0)" },
-            ],
-            { duration: 170, delay: Math.min(index, 6) * 34, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" },
-          );
-        });
+      searchResults.append(link);
+    }
+    if (allMatches.length > searchLimit) {
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'search-more';
+      more.textContent = `查看全部结果（${allMatches.length}）`;
+      more.onclick = () => {
+        const firstNew = searchLimit;
+        searchLimit = allMatches.length;
+        renderSearchResults(searchInput.value);
+        searchResults.querySelectorAll('a.site-result')[firstNew]?.focus();
       };
+      searchResults.append(more);
     }
   }
 
@@ -456,9 +497,9 @@
     bookmarksButton.setAttribute('aria-pressed', 'false');
     searchInput.placeholder = '搜索文章、视频、作品或标签……';
     renderSearchResults("");
+    searchInput.focus({ preventScroll: true });
     window.setTimeout(() => {
       searchDialog.classList.remove("is-opening");
-      if (searchDialog.open && !searchClosing) searchInput.focus({ preventScroll: true });
     }, reducedMotionQuery.matches ? 0 : 230);
     searchLimit = 8;
     if (searchableWorks === null) {
@@ -493,10 +534,26 @@
     searchReturnFocus = null;
   });
   searchDialog.addEventListener("keydown", event => {
-    if (event.key !== 'Escape' || event.isComposing) return;
-    event.preventDefault();
-    event.stopPropagation();
-    closeSearchAnimated();
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeSearchAnimated();
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || bookmarksMode) return;
+    const inField = event.target === searchInput;
+    if (!inField && !event.target.matches('a.site-result')) return;
+    const rows = Array.from(searchResults.querySelectorAll('a.site-result'));
+    if (!rows.length) return;
+    if (inField && event.key === 'Enter') {
+      event.preventDefault();
+      rows[0].click();
+    } else if (event.key === 'ArrowDown' || (!inField && event.key === 'ArrowUp')) {
+      event.preventDefault();
+      const next = rows.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1);
+      (next < 0 ? searchInput : rows[Math.min(next, rows.length - 1)]).focus();
+    }
   });
   searchDialog.addEventListener("cancel", (event) => {
     event.preventDefault();

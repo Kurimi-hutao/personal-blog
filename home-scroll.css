@@ -299,14 +299,27 @@ html[data-theme="dark"] .home-page :is(.spring-branch, .mobile-peach-branch) { f
 .checkin-heading .checkin-vignette { width: clamp(76px, 10vw, 128px); }
 .home-page #achievements .achievement-layout {
   display: grid; grid-template-columns: minmax(210px,.8fr) minmax(0,2fr);
-  align-items: center; gap: clamp(26px,4vw,62px); padding: 16px 0 0;
+  align-items: start; gap: clamp(26px,4vw,62px); padding: 16px 0 0;
 }
 .home-page #achievements .achievement-copy { text-align: start; padding: 0; }
-.home-page #achievementStatus { margin: 0; }
-.home-page #checkinTrail { padding: 0; margin: 10px 0 16px; gap: clamp(3px,.5vw,8px); }
+.home-page #achievements .checkin-tally { display: flex; align-items: baseline; gap: .45em; margin: 0; color: var(--ink-soft); font: 500 14px/1.45 var(--font-body); }
+.checkin-tally strong { color: var(--ink); font: 500 clamp(23px,2vw,30px)/1.1 var(--ink-reading); font-variant-numeric: tabular-nums; }
+.home-page #achievements #checkinTotal { margin-block-end: 15px; }
+.home-page #checkinTrail { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); max-width: 280px; padding: 0; margin: 12px 0 16px; gap: clamp(3px,.5vw,8px); }
 .home-page #checkinTrail::before { content: none; }
-.home-page #checkinTrail li { width: clamp(23px,2.5vw,30px); height: 29px; border: 0; border-bottom: 2px solid var(--line); }
+.home-page #checkinTrail li { width: auto; height: auto; grid-template-rows: 28px auto; gap: 5px; padding-bottom: 4px; background: none; border: 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.home-page #checkinTrail li::before { content: ''; width: 5px; height: 5px; border: 1px solid var(--ink-soft); border-radius: 50%; opacity: .55; }
 .home-page #checkinTrail .visited { border-color: var(--journey-red); }
+.home-page #checkinTrail .visited::before { width: 25px; height: 25px; border: 0; border-radius: 0; opacity: 1; background: url('./assets/journey-ink/small/peach-checkin-seal.webp') center / contain no-repeat; }
+.home-page #checkinFeedback { grid-column: 1 / -1; margin: 4px 0 0; color: var(--journey-red); }
+@media (prefers-reduced-motion:no-preference) {
+  .home-page #checkinTrail .just-stamped::before { animation: checkin-stamp 320ms cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes checkin-stamp {
+    from { opacity: 0; transform: translateY(-4px) rotate(-12deg) scale(1.3); }
+    65% { opacity: 1; transform: rotate(2deg) scale(.93); }
+    to { transform: none; }
+  }
+}
 .home-page #achievementCards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(6px,2vw,27px); }
 .home-page #achievementCards article {
   display: grid; justify-items: start; align-content: start; grid-template-columns: 1fr;

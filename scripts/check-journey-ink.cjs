@@ -18,16 +18,21 @@ const out=path.resolve('outputs/interaction-fixes-20261016');fs.mkdirSync(out,{r
   const snap=async name=>{await p.waitForTimeout(100);await p.screenshot({path:path.join(out,`${name}-${width}.png`)});};
   await ready('index.html');await fit();
   assert.equal(await p.locator('#stationFavorites .friend-card').count(),6);
-  await p.locator('#linksToggle').click();assert(await p.locator('#linksCollapsible').isVisible());
-  assert.equal(await p.locator('#linksCollapsible .friend-card').count(),19);
+  assert.equal(await p.locator('.station-summary:visible').count(),3);
+  assert.equal(await p.locator('#stationCategories .friend-card').count(),19);
   for(const group of await p.locator('.friend-group').all()){await group.locator('summary').click();assert(await group.locator('.friend-card').first().isVisible());await fit();await group.locator('summary').click();assert.equal(await group.locator('.friend-card').first().isVisible(),false);}
-  await p.locator('.friend-group summary').last().click();await p.locator('#linksCollapseBottom').click();
-  assert.equal(await p.locator('#linksToggle').getAttribute('aria-expanded'),'false');assert.equal(await p.locator('#linksCollapsible').isVisible(),false);
-  assert(await p.locator('#linksToggle').evaluate(e=>document.activeElement===e));
+  await p.locator('.station-summary').first().click();await p.locator('.station-summary').last().click();
+  assert.equal(await p.locator('.friend-group[open]').count(),1);
+  await p.locator('.friend-group[open] a').first().press('Escape');
+  assert.equal(await p.locator('.friend-group[open]').count(),0);
+  assert(await p.locator('.station-summary').last().evaluate(e=>document.activeElement===e));
   await p.locator('#checkinButton').click();
   await p.locator('#fortuneDialog').waitFor({state:'visible'});
   assert.equal(await p.locator('#achievementCards .unlocked').count(),3);assert.equal(await p.locator('#checkinTrail .visited').count(),3);
-  assert((await p.locator('#achievementStatus').innerText()).includes('累计签到 7 天'));
+  assert.equal(await p.locator('#checkinStreak').innerText(),'3');
+  assert.equal(await p.locator('#checkinTotal strong').innerText(),'7');
+  assert.equal(await p.locator('#checkinTrail .just-stamped').innerText(),'3');
+  assert.equal(await p.locator('#checkinTrail .just-stamped').evaluate(e=>getComputedStyle(e,'::before').animationName),'none','reduced motion keeps the stamp still');
   const closeSize=await p.locator('.fortune-close').boundingBox();assert(closeSize.width>=44&&closeSize.height>=44);
   await p.keyboard.press('Escape');
   for(const rank of ['上吉','上上吉','下下吉']){
@@ -41,6 +46,9 @@ const out=path.resolve('outputs/interaction-fixes-20261016');fs.mkdirSync(out,{r
    await p.locator('.fortune-close').click();
   }
   assert.equal(checkins,1,'reopening fortune does not check in twice');
+  await ready('index.html');
+  assert.equal(await p.locator('#checkinTrail .just-stamped').count(),0,'restored stamps stay still');
+  assert.equal(await p.locator('#checkinTrail .visited').count(),3);
   await p.locator('#achievements').scrollIntoViewIfNeeded();await snap('achievements');
   await p.evaluate(()=>document.documentElement.dataset.theme='dark');await p.locator('#checkinButton').click();await snap('fortune-dark');await p.keyboard.press('Escape');
   await p.locator('#links').scrollIntoViewIfNeeded();await snap('station-dark');await p.evaluate(()=>document.documentElement.dataset.theme='light');

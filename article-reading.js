@@ -4,6 +4,55 @@
   function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
 
+  let codeObserver;
+  function setupCodeBlocks(root) {
+    codeObserver?.disconnect();
+    const blocks = root.querySelectorAll('.article-body .reading-code');
+    if (!blocks.length) return;
+    function updateEdge(pre) {
+      const overflows = pre.scrollWidth > pre.clientWidth + 1;
+      pre.tabIndex = overflows ? 0 : -1;
+      pre.parentElement.classList.toggle('more-code-right', overflows && pre.scrollLeft + pre.clientWidth < pre.scrollWidth - 1);
+    }
+    if (typeof ResizeObserver === 'function') {
+      codeObserver = new ResizeObserver(entries => entries.forEach(({target}) => updateEdge(target)));
+    }
+    for (const block of blocks) {
+      const pre = block.querySelector('pre');
+      codeObserver?.observe(pre);
+      updateEdge(pre);
+      if (block.querySelector('button')) continue;
+      pre.addEventListener('scroll', () => updateEdge(pre), {passive: true});
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = '复制代码';
+      button.setAttribute('aria-live', 'polite');
+      block.querySelector('.code-toolbar').append(button);
+      let reset;
+      button.onclick = async () => {
+        const code = pre.querySelector('code');
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = '已复制';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = '已选中，请复制';
+        }
+        reset = setTimeout(() => { button.textContent = '复制代码'; }, 2400);
+      };
+    }
+    document.fonts?.ready.then(() => blocks.forEach(block => {
+      if (block.isConnected) updateEdge(block.querySelector('pre'));
+    }));
+  }
+  setupCodeBlocks(document);
+  window.addEventListener('article:rendered', event => setupCodeBlocks(event.detail.root));
+
   function setupToc(body) {
     let bar = document.querySelector('.mobile-reading-bar');
     if (!bar) {

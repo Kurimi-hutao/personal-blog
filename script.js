@@ -181,31 +181,34 @@ async function loadHomeFeed(type, id, createCard) {
   }
 }
 
-function renderAchievements(result) {
+function renderAchievements(result, freshDay = false) {
   const total = Number(result?.total_days || 0);
   const streak = Number(result?.streak || 0);
+  const bestStreak = Math.max(streak, Number(result?.best_streak || 0));
   const cards = [...document.querySelectorAll("#achievementCards article")];
   cards[0]?.classList.toggle("unlocked", total >= 1);
-  cards[1]?.classList.toggle("unlocked", streak >= 3);
+  cards[1]?.classList.toggle("unlocked", bestStreak >= 3);
   cards[2]?.classList.toggle("unlocked", total >= 7);
-  [Math.min(total, 1), Math.min(streak, 3), Math.min(total, 7)].forEach((value, index) => {
+  [Math.min(total, 1), bestStreak >= 3 ? 3 : streak, Math.min(total, 7)].forEach((value, index) => {
     const goal = [1, 3, 7][index];
     const label = cards[index]?.querySelector('.achievement-progress');
     if (label) label.textContent = `${value >= goal ? '已解锁' : '未解锁'} · ${value}/${goal}`;
   });
   const trail = document.querySelector('#checkinTrail');
+  const firstDay = 1 + 7 * Math.floor(Math.max(0, streak - 1) / 7);
   if (trail) trail.replaceChildren(...Array.from({ length: 7 }, (_, index) => {
     const day = document.createElement('li');
-    day.className = index < Math.min(streak, 7) ? 'visited' : '';
-    day.textContent = String(index + 1);
-    day.setAttribute('aria-label', `第 ${index + 1} 日${day.className ? '，已达成' : '，待达成'}`);
+    const number = firstDay + index;
+    day.classList.toggle('visited', number <= streak);
+    if (freshDay && number === streak) day.classList.add('just-stamped');
+    day.textContent = String(number);
+    day.setAttribute('aria-label', `第 ${number} 日，${number <= streak ? '已签到' : '待签到'}`);
     return day;
   }));
-  document.querySelector("#achievementStatus").textContent =
-    `累计签到 ${total} 天 · 当前连续 ${streak} 天`;
+  document.querySelector("#checkinStreak").textContent = String(streak);
+  document.querySelector("#checkinTotal strong").textContent = String(total);
   const button = document.querySelector("#checkinButton");
   button.textContent = articleService.checkedInToday() ? "查看今日运势" : "今日签到";
-  button.disabled = false;
 }
 
 const fortuneRanks = ["下下吉", "下吉", "中吉", "上吉", "上上吉"];
@@ -327,32 +330,49 @@ function showFortune() {
 async function setupAchievements() {
   const button = document.querySelector("#checkinButton");
   if (!button) return;
+  const feedback = document.querySelector("#checkinFeedback");
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem("hutao-achievement-state") || "null"); } catch {}
-  renderAchievements(cached);
-  if (!cached) document.querySelector("#achievementStatus").textContent = "还没有签到记录。";
-  if (articleService.checkedInToday()) {
-    button.textContent = "查看今日运势";
+  function carriedStreak() {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const last = localStorage.getItem("hutao-last-checkin");
+    return last === localDateKey() || last === localDateKey(yesterday) ? Number(cached?.streak || 0) : 0;
   }
+  if (cached) {
+    cached.best_streak = Math.max(cached.best_streak || 0, cached.streak || 0);
+    cached.streak = carriedStreak();
+  }
+  renderAchievements(cached);
   button.addEventListener("click", async () => {
     if (articleService.checkedInToday()) {
       showFortune();
       return;
     }
     button.disabled = true;
+    feedback.hidden = true;
     try {
       const result = articleService.configured
         ? await articleService.checkIn()
-        : { total_days: 1, streak: 1 };
+        : { total_days: Number(cached?.total_days || 0) + 1, streak: carriedStreak() + 1 };
       if (!articleService.configured) {
         localStorage.setItem("hutao-last-checkin", localDateKey());
       }
-      localStorage.setItem("hutao-achievement-state", JSON.stringify(result));
-      renderAchievements(result);
+      const freshDay = result.total_days > (cached?.total_days || 0);
+      cached = { ...result, best_streak: Math.max(result.streak, cached?.best_streak || 0) };
+      try { localStorage.setItem("hutao-achievement-state", JSON.stringify(cached)); } catch {}
+      renderAchievements(cached, freshDay);
+      if (freshDay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await new Promise(resolve => window.setTimeout(resolve, 340));
+      }
+      button.disabled = false;
+      if (document.activeElement === document.body) button.focus({ preventScroll: true });
       showFortune();
       window.InkAssets?.stamp(document.querySelector('.fortune-rank-wrap'));
     } catch (error) {
-      document.querySelector("#achievementStatus").textContent = `签到失败：${error.message}`;
+      feedback.textContent = `签到失败：${error.message}`;
+      feedback.hidden = false;
+    } finally {
       button.disabled = false;
     }
   });
@@ -539,11 +559,10 @@ fortuneDialog.addEventListener("click", (event) => {
 // Paper-edge hover feedback is shared CSS; no separate pointer tracking here.
 function setupInkHoverEffects() {}
 
-function setupLinksToggle() {
+function setupStationCategories() {
   const section = document.querySelector(".links-section");
-  const button = document.querySelector("#linksToggle");
-  const panel = document.querySelector("#linksCollapsible");
-  if (!section || !button || !panel) return;
+  const panel = document.querySelector("#stationCategories");
+  if (!section || !panel) return;
   const favorites = document.querySelector("#stationFavorites");
   if (favorites) {
     const groups = [...panel.querySelectorAll(".friend-group")];
@@ -561,61 +580,14 @@ function setupLinksToggle() {
     group.querySelector(".station-count").textContent = group.querySelectorAll(".friend-card").length + " 处";
   }
 
-  let expanded = !panel.hidden;
-  let activeTransition = null;
-  const resetPanel = () => {
-    panel.style.removeProperty("height");
-    panel.style.removeProperty("overflow");
-    panel.style.removeProperty("opacity");
-  };
-  const closeGroups = () => panel.querySelectorAll("details").forEach(group => { group.open = false; });
-
-  const setExpanded = (open, returnFocus = false) => {
-    // Use explicit state so rapid clicks cannot race the closing animation.
-    expanded = open;
-    section.classList.toggle("is-expanded", open);
-    button.setAttribute("aria-expanded", String(open));
-    button.textContent = open ? "收起分类 ↑" : "浏览全部分类 ↓";
-    panel.inert = !open;
-
-    const previousHeight = panel.hidden ? 0 : panel.getBoundingClientRect().height;
-    activeTransition?.cancel();
-    activeTransition = null;
-
-    if (reducedMotion || typeof panel.animate !== "function") {
-      panel.hidden = !open;
-      resetPanel();
-      if (!open) closeGroups();
-    } else {
-      panel.hidden = false;
-      panel.style.height = `${previousHeight}px`;
-      panel.style.overflow = "hidden";
-      const nextHeight = open ? panel.scrollHeight : 0;
-      const animation = panel.animate([
-        { height: `${previousHeight}px`, opacity: open ? 0.6 : 1 },
-        { height: `${nextHeight}px`, opacity: open ? 1 : 0.6 },
-      ], {
-        duration: open ? 260 : 220,
-        easing: "cubic-bezier(.22, 1, .36, 1)",
-        fill: "forwards",
-      });
-      activeTransition = animation;
-      animation.finished.then(() => {
-        if (activeTransition !== animation) return;
-        activeTransition = null;
-        animation.cancel();
-        panel.hidden = !open;
-        resetPanel();
-        if (!open) closeGroups();
-      }).catch(() => {}); // Expected for an interrupted animation.
-    }
-    if (returnFocus) {
-      button.focus({ preventScroll: true });
-      button.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "nearest" });
-    }
-  };
-  button.addEventListener("click", () => setExpanded(!expanded));
-  document.querySelector("#linksCollapseBottom")?.addEventListener("click", () => setExpanded(false, true));
+  panel.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    const group = event.target.closest(".friend-group[open]");
+    if (!group) return;
+    event.preventDefault();
+    group.open = false;
+    group.querySelector("summary").focus();
+  });
 }
 
 if (hasGsap && finePointer && !lowPowerDevice && cursor) {
@@ -686,7 +658,7 @@ runWhenIdle(loadSiteVisitCount, 2400);
 runWhenNear(".message-section", initializeGuestbook, "420px 0px");
 setupAchievements();
 setupInkHoverEffects();
-setupLinksToggle();
+setupStationCategories();
 
 function applyHomeMotionPreference() {
   reducedMotion = homeMotionQuery.matches;
