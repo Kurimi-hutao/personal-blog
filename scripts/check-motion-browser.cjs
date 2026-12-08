@@ -68,21 +68,22 @@ async function fits(page, label) {
       await ready(page);
       assert.equal(await page.evaluate(() => window.__loaderInsertions), 1, 'first navigation shows exactly one seal');
       await fits(page, 'home ' + width);
-      const toggle = page.locator('#linksToggle');
-      await toggle.scrollIntoViewIfNeeded();
-      await page.evaluate(() => {
-        const b = document.querySelector('#linksToggle');
-        b.click(); b.click(); b.click();
-      });
-      await page.waitForTimeout(350);
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
-      assert(await page.locator('#linksCollapsible').isVisible(), 'station expands after rapid clicks');
+      const categories = page.locator('#stationCategories > details[name="station-category"]');
+      assert(await categories.count() >= 2, 'station renders multiple categories');
+      const first = categories.nth(0);
+      const second = categories.nth(1);
+      const secondHeading = second.locator('summary');
+      await first.locator('summary').click();
+      await first.locator('.friend-card').first().waitFor({ state: 'visible' });
+      await secondHeading.click();
+      assert.equal(await first.evaluate(group => group.open), false, 'opening another category closes the first');
+      const link = second.locator('.friend-card').first();
+      await link.waitFor({ state: 'visible' });
       await fits(page, 'station expanded ' + width);
-      await page.locator('#linksCollapseBottom').click();
-      await page.waitForTimeout(280);
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-      assert.equal(await page.locator('#linksCollapsible').isVisible(), false);
-      assert(await toggle.evaluate(el => document.activeElement === el), 'bottom collapse restores focus');
+      await link.focus();
+      await page.keyboard.press('Escape');
+      assert.equal(await second.evaluate(group => group.open), false, 'Escape closes the active category');
+      assert(await secondHeading.evaluate(heading => document.activeElement === heading), 'Escape restores focus');
       await page.screenshot({ path: path.join(output, 'home-' + width + '.png') });
       if (width < 600) {
         await page.locator('.menu-toggle').click();
