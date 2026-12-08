@@ -320,6 +320,10 @@
     catch (_) { showToast("浏览器未允许保存，当前进度将在离开后丢失"); }
   }
 
+  function characterMotionEnabled() {
+    return state.motion && (!reducedMotionQuery.matches || state.allowReducedMotion === true);
+  }
+
   function updateUI() {
     $("#hungerValue").textContent = Math.round(state.hunger);
     $("#moodValue").textContent = Math.round(state.mood);
@@ -336,9 +340,9 @@
     const claimed = state.lastGift === today();
     gift.disabled = claimed;
     gift.querySelector("strong").textContent = claimed ? "今日已领取" : "领取 10 枚桃花币";
-    setToggle($("#motionToggle"), state.motion && !reducedMotionQuery.matches,
-      reducedMotionQuery.matches ? '动态：随系统静止' : `动态：${state.motion ? "开" : "关"}`);
-    $("#motionToggle").disabled = reducedMotionQuery.matches;
+    const moving = characterMotionEnabled();
+    setToggle($("#motionToggle"), moving, moving ? "动态：开" :
+      state.motion && reducedMotionQuery.matches ? "动态：随系统静止" : "动态：关");
     setToggle($("#soundToggle"), state.sound, `音效：${state.sound ? "开" : "关"}`);
     $("#petCondition").textContent = state.energy < 15 ? "有点累了，歇一歇吧" : state.hunger < 30 ? "肚子饿了，来份点心" : state.mood < 40 ? "想和你一起玩" : "状态很好 · 今日小礼";
     updateDailyTasks();
@@ -540,7 +544,7 @@
       refreshAvailability();
     };
     setTimeout(finish, 3200);
-    if (!state.motion || reducedMotionQuery.matches || document.hidden) {
+    if (!characterMotionEnabled() || document.hidden) {
       finish();
       return;
     }
@@ -695,7 +699,8 @@
     });
     $("#motionToggle").addEventListener("click", () => {
       unlockVoice({ discardWelcome: true });
-      state.motion = !state.motion;
+      state.motion = !characterMotionEnabled();
+      state.allowReducedMotion = state.motion && reducedMotionQuery.matches;
       syncRigMotion();
       saveState();
       updateUI();
@@ -784,6 +789,7 @@
   }
 
   function init() {
+    syncRigMotion();
     updateCharacterUI();
     updateUI();
     setClock();
@@ -811,8 +817,9 @@
   }
 
   function syncRigMotion() {
-    $("#petRoom").classList.toggle("room-still", !state.motion || reducedMotionQuery.matches);
-    rig?.setMotion(state.motion && !reducedMotionQuery.matches);
+    const moving = characterMotionEnabled();
+    $("#petRoom").classList.toggle("room-still", !moving);
+    rig?.setMotion(moving);
     rig?.setVisible(!document.hidden);
   }
 

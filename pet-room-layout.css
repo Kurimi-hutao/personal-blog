@@ -197,3 +197,38 @@
 #petRoom .switch-row :is(.button-label,.setting-icon,.utility-icon) { pointer-events:none; }
 #petRoom .switch-row .button-label { display:block; width:auto; height:auto; text-align:center; line-height:1.3; color:#493729; }
 #petRoom .switch-row :is(.setting-icon,.utility-icon) { width:25px; height:25px; }
+
+.pet-page main.pet-shell > .pet-archive {
+  box-sizing: border-box;
+  padding: 16px clamp(18px, 4vw, 40px) 20px;
+}
+.pet-page .pet-archive-grid { row-gap: 20px; }
+.pet-page .pet-archive-grid h2 { margin: 0 0 8px; }
+.pet-page .pet-archive-grid p { margin: 0; line-height: 1.8; }
+
+@keyframes pet-panel-enter {
+  from { opacity: 0; transform: translateY(var(--panel-offset, -6px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #petRoom .room-settings[open] .switch-row,
+  .pet-page .pet-archive[open] .pet-archive-grid,
+  .pet-page .journal-panel:not([hidden]) {
+    animation: pet-panel-enter 220ms ease-out;
+  }
+  #petLogDialog[open] {
+    --panel-offset: 12px;
+    animation: pet-panel-enter 240ms ease-out;
+  }
+  @media (max-width: 620px) {
+    #petRoom .action-grid.expanded button:nth-child(n+4) { animation: pet-panel-enter 220ms ease-out; }
+  }
+}
+
+@keyframes pet-fallback-breathe {
+  50% { transform: translateY(-4px) scale(1.008); }
+}
+#petRoom:not(.has-live2d):not(.room-still) .pet-fallback {
+  transform-origin: center bottom;
+  animation: pet-fallback-breathe 3.4s ease-in-out infinite;
+}
