@@ -12,6 +12,10 @@
   function applyScene() {
     const scene = preference === "auto" ? currentScene() : preference;
     room.dataset.timeScene = scene;
+    document.querySelector("#petDayText").textContent = {
+      dawn: "晨光入窗，早茶正好", day: "窗外阳光正好，适合偷闲",
+      dusk: "暮色渐浓，且坐片刻", night: "灯笼亮起来了，欢迎回家"
+    }[scene];
     document.body.dataset.petScene = scene;
     const button = document.querySelector("#sceneToggle");
     button.querySelector(".button-label").textContent = "场景：" + (preference === "auto" ? "随时间" : { dawn:"清晨",day:"白天",dusk:"黄昏",night:"夜晚" }[scene]);

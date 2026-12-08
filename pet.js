@@ -353,11 +353,10 @@
     const tasks = $$("[data-task]");
     const count = tasks.filter(button => state.daily.completed.includes(button.dataset.task)).length;
     $("#dailyProgress").textContent = count + " / 3 完成";
-    $("#taskTabCount").textContent = count + " / 3";
     tasks.forEach(button => {
       const done = state.daily.completed.includes(button.dataset.task);
       button.classList.toggle("is-complete", done);
-      button.querySelector("em").textContent = done ? "已完成 ✓" : "去完成";
+      button.querySelector("em").textContent = done ? "已成" : "去完成";
       button.disabled = done || busy || modelLoading;
     });
   }
@@ -487,6 +486,18 @@
     }
   }
 
+  let pastryTimer;
+  function showPastry() {
+    const pastry = $(".feed-pastry");
+    clearTimeout(pastryTimer);
+    pastry.hidden = false;
+    if (state.motion && !reducedMotionQuery.matches) {
+      pastry.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], 200);
+      $("#petCoins").animate([{ transform: "translateY(-3px)" }, { transform: "none" }], 240);
+    }
+    pastryTimer = setTimeout(() => { pastry.hidden = true; }, 1000);
+  }
+
   function runAction(name, source) {
     if (busy || modelLoading || !actionData[name]) return;
     ensureDaily();
@@ -510,9 +521,14 @@
     makeSparks(rect.left + rect.width / 2, rect.top + rect.height * 0.42, name === "dance" ? 14 : 8);
 
     ["hunger", "mood", "energy", "xp", "coins"].forEach((key) => addValue(key, data[key]));
+    if (name === "feed") showPastry();
     const reward = completeDaily(name);
     saveState();
     updateUI();
+    if (reward && state.motion && !reducedMotionQuery.matches) {
+      document.querySelector(`[data-task="${name}"] em`).animate(
+        [{ transform: "scale(1.18) rotate(-6deg)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }], 270);
+    }
     const feedback = Object.entries(data).filter(([key]) => ["mood", "hunger", "energy", "xp", "coins"].includes(key)).map(([key, value]) => `${({ mood: "心情", hunger: "饱食", energy: "精力", xp: "经验", coins: "桃花币" })[key]} ${value > 0 ? "+" : ""}${value}`).join(" · ");
     $("#actionFeedback").textContent = reward ? `${feedback} · 今日小事 +4币` : feedback;
 
@@ -542,7 +558,6 @@
     $("#petClock").textContent = date.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
     const hour = date.getHours();
     $("#petGreeting").textContent = hour < 6 ? "夜深相伴" : hour < 12 ? "早安相伴" : hour < 18 ? "午后相伴" : "晚间相伴";
-    $("#petDayText").textContent = hour < 6 ? "还没睡吗？我陪你守一会儿夜" : hour < 12 ? "往生堂今日也准时开门" : hour < 18 ? "窗外阳光正好，适合偷闲" : "灯笼亮起来了，欢迎回家";
   }
 
   function bindDragging() {
@@ -558,9 +573,12 @@
       const dx = event.clientX - drag.startX;
       const dy = event.clientY - drag.startY;
       drag.moved ||= Math.abs(dx) + Math.abs(dy) > 7;
-      const limit = Math.min(220, $("#petRoom").clientWidth * 0.18);
+      const viewport = character.closest(".room-viewport");
+      const limit = Math.min(220, viewport.clientWidth * 0.18);
       stageOffset.x = Math.max(-limit, Math.min(limit, drag.originX + dx));
-      stageOffset.y = Math.max(-115, Math.min(110, drag.originY + dy));
+      const verticalLimit = Math.min(110, viewport.clientHeight * 0.15);
+      stageOffset.y = Math.max(-verticalLimit, Math.min(verticalLimit, drag.originY + dy));
+      $("#resetPosition").hidden = !stageOffset.x && !stageOffset.y;
       $("#petStage").style.transform = `translate3d(${stageOffset.x}px, ${stageOffset.y}px, 0)`;
     });
     character.addEventListener("pointerup", (event) => {
@@ -590,14 +608,13 @@
     $("#petFallback").src = `./assets/pet-cottage/fallbacks/${characterKey}.png`;
     $("#petFallback").alt = `${character.name}备用立绘`;
     const visitToggle = $("#visitToggle");
-    visitToggle.classList.toggle("is-active", visiting);
-    visitToggle.setAttribute("aria-pressed", String(visiting));
-    visitToggle.querySelector(".visit-label").textContent = nextKey === "hutao" ? "送客" : "串门";
-    visitToggle.querySelector("strong").textContent = nextKey === "hutao" ? `请${character.name}下次再来` : `邀请${nextCharacter.name}来坐坐`;
+    visitToggle.title = nextKey === "hutao" ? `请${character.name}下次再来` : `邀请${nextCharacter.name}来坐坐`;
+    visitToggle.setAttribute("aria-label", "换伙伴，" + visitToggle.title);
   }
 
   async function loadCharacter(nextKey, initial = false) {
     if (modelLoading || !characters[nextKey]) return;
+    if (!initial && $("#petLogDialog").open) $("#petLogDialog").close();
     modelLoading = true;
     refreshAvailability();
     const status = $("#modelStatus");
@@ -657,6 +674,11 @@
 
   function bindControls() {
     $$("[data-action]").forEach((button) => button.addEventListener("click", () => runAction(button.dataset.action, button)));
+    $("#moreActions").addEventListener("click", event => {
+      const expanded = $("#roomActions").classList.toggle("expanded");
+      event.currentTarget.setAttribute("aria-expanded", String(expanded));
+      event.currentTarget.textContent = expanded ? "收起互动" : "更多互动";
+    });
     $("#dailyGift").addEventListener("click", (event) => {
       unlockVoice({ discardWelcome: true });
       if (state.lastGift === today()) return;
@@ -702,6 +724,8 @@
     $("#resetPosition").addEventListener("click", () => {
       unlockVoice({ discardWelcome: true });
       stageOffset = { x: 0, y: 0 };
+      $("#petCharacter").focus({ preventScroll: true });
+      $("#resetPosition").hidden = true;
       $("#petStage").style.transform = "translate3d(0, 0, 0)";
       speakSystemMessage(characterKey === "hutao" ? getSystemVoice("reset") : "又回到最舒服的位置啦。");
     });
@@ -710,6 +734,34 @@
       unlockVoice();
       playPendingWelcome();
     });
+  }
+
+  function setupPetLog() {
+    const log = $("#petLog");
+    const room = $("#petRoom");
+    const dialog = $("#petLogDialog");
+    const openButton = $("#openPetLog");
+    const compact = matchMedia("(max-width:870px)");
+    // Keep one live journal so selection, task progress and event handlers survive resizing.
+    function placeLog() {
+      if (compact.matches) dialog.append(log);
+      else {
+        if (dialog.open) dialog.close();
+        room.append(log);
+      }
+    }
+    openButton.addEventListener("click", () => {
+      $(".room-settings").open = false;
+      dialog.showModal();
+      $("#closePetLog").focus();
+    });
+    $("#closePetLog").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => {
+      if (compact.matches) openButton.focus({ preventScroll: true });
+    });
+    compact.addEventListener("change", placeLog);
+    placeLog();
   }
 
   function bindJournalTabs() {
@@ -738,6 +790,7 @@
     setInterval(setClock, 30000);
     bindControls();
     bindJournalTabs();
+    setupPetLog();
     bindDragging();
     window.addEventListener("pointermove", (event) => {
       if (!drag) rig?.trackPointer(event.clientX, event.clientY);
@@ -758,6 +811,7 @@
   }
 
   function syncRigMotion() {
+    $("#petRoom").classList.toggle("room-still", !state.motion || reducedMotionQuery.matches);
     rig?.setMotion(state.motion && !reducedMotionQuery.matches);
     rig?.setVisible(!document.hidden);
   }
