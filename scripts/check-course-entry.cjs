@@ -31,6 +31,10 @@ async function main() {
       await page.goto('http://localhost:8000/articles.html');
       await page.locator('#readingReturnList img').evaluate(img => img.decode());
       assert.match(await page.locator('#readingReturnList').innerText(), /44%/);
+      if (width === 390) {
+        assert(await page.locator('#courseShelf').isHidden());
+        await page.getByRole('button', {name:'课程合辑'}).click();
+      }
       await page.locator('#courseIndex summary').click();
       await page.locator('#courseList a').waitFor();
       assert.match(await page.locator('#courseList a').innerText(), /18[\s\S]+44%/);
@@ -42,6 +46,22 @@ async function main() {
       const shelf = await page.locator('.course-shelf').boundingBox();
       const results = await page.locator('.catalog-results').boundingBox();
       assert(width >= 1200 ? shelf.x + shelf.width <= results.x : shelf.y + shelf.height <= results.y + 1);
+      if (width === 390) {
+        await page.goto('http://localhost:8000/articles.html#courseList');
+        await page.locator('#courseList a').first().waitFor();
+        assert.equal(await page.locator('[aria-controls="courseShelf"]').getAttribute('aria-expanded'), 'true');
+        await page.locator('[aria-controls="catalogFilters catalogTopics"]').click();
+        assert(await page.locator('#courseShelf').isHidden());
+        await page.locator('#articleSearch').fill('山行');
+        await page.waitForFunction(() => document.querySelectorAll('.article-list-card').length === 1);
+        await page.setViewportSize({width:844,height:390});
+        await page.locator('#catalogFilters #articleSearch').waitFor({timeout:3000});
+        assert.equal(await page.locator('#articleSearch').inputValue(), '山行');
+        await page.setViewportSize({width,height:844});
+        await page.locator('.catalog-tools #articleSearch').waitFor({timeout:3000});
+        await page.locator('#clearFilters').click();
+        await page.waitForFunction(() => document.querySelectorAll('.article-list-card').length === 8);
+      }
       await page.goto('http://localhost:8000/index.html');
       await page.locator('.station-summary').first().scrollIntoViewIfNeeded();
       for (const icon of await page.locator('#stationFavorites img').all()) await icon.evaluate(img => img.decode());

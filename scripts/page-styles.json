@@ -94,6 +94,10 @@
     },
     {
       "file": "home-scroll.css"
+    },
+    {
+      "file": "mobile-layout.css",
+      "media": "(max-width:700px)"
     }
   ],
   "articles.html": [
@@ -191,6 +195,10 @@
     },
     {
       "file": "article-bookshelf.css"
+    },
+    {
+      "file": "mobile-layout.css",
+      "media": "(max-width:700px)"
     }
   ],
   "article.html": [
@@ -288,6 +296,10 @@
     },
     {
       "file": "ui-redesign.css"
+    },
+    {
+      "file": "mobile-layout.css",
+      "media": "(max-width:700px)"
     }
   ],
   "videos.html": [
@@ -367,6 +379,10 @@
     },
     {
       "file": "ui-redesign.css"
+    },
+    {
+      "file": "mobile-layout.css",
+      "media": "(max-width:700px)"
     }
   ],
   "works.html": [
@@ -455,6 +471,10 @@
     },
     {
       "file": "ui-redesign.css"
+    },
+    {
+      "file": "mobile-layout.css",
+      "media": "(max-width:700px)"
     }
   ]
 }

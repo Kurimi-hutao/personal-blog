@@ -11,7 +11,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="虎桃不会振刀 RSS" href="./rss.xml" />
     <title>文章 | 虎桃不会振刀</title>
-    <link rel="stylesheet" href="./page-articles.bundle.css?v=ef3ad6953635" />
+    <link rel="stylesheet" href="./page-articles.bundle.css?v=5826ddefde01" />
     <script defer src="./site-footer.js?v=20261007-1"></script>
       <link rel="icon" href="./assets/visual-refresh/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/visual-refresh/favicon-32.png" />
@@ -53,7 +53,13 @@
           </header>
           <div id="readingReturnList" class="reading-return-list"></div>
         </section>
-        <section class="course-shelf" aria-labelledby="courseShelfTitle">
+        <div class="catalog-tools" hidden>
+          <div class="catalog-switches">
+            <button type="button" aria-controls="courseShelf" aria-expanded="false">课程合辑</button>
+            <button type="button" aria-controls="catalogFilters catalogTopics" aria-expanded="false">筛选与排序</button>
+          </div>
+        </div>
+        <section class="course-shelf" id="courseShelf" aria-labelledby="courseShelfTitle">
           <h2 id="courseShelfTitle">课程合辑</h2>
           <div class="course-volumes">
             <details name="course-collection" class="course-volume ai-volume" id="courseIndex" data-series="ai-from-zero">
@@ -75,7 +81,7 @@
       </div>
 
       <div class="catalog-results">
-      <section class="article-filters" aria-label="文章筛选">
+      <section class="article-filters" id="catalogFilters" aria-label="文章筛选">
         <label>
           <span class="sr-only">搜索文章</span>
           <input id="articleSearch" type="search" placeholder="搜索标题、摘要、分类或标签" />
@@ -90,7 +96,7 @@
         </select>
         <button class="text-button" id="clearFilters" type="button">清除筛选</button>
       </section>
-      <div class="filter-summary">
+      <div class="filter-summary" id="catalogTopics">
         <p class="topic-swipe-hint">左右滑动查看主题</p>
         <div class="theme-filter-bar">
           <div class="tag-filter-list topic-filter-list" id="topicFilters" role="group" aria-label="按主题筛选"></div>
@@ -119,13 +125,13 @@
     <script src="./ink-assets.js?v=20261008-visual"></script>
     <script src="./content-cache.js?v=20261015"></script>
     <script src="./works-data.js?v=20261019-perf-1"></script>
-    <script src="./theme.js?v=20261207-search"></script>
-    <script src="./articles.js?v=20261207-course-reading"></script>
+    <script src="./theme.js?v=20261209-motion"></script>
+    <script src="./articles.js?v=20261209-catalog"></script>
     <script src="./motion-core.js?v=20261105-controls"></script>
-    <script src="./blossoms.js?v=20261127"></script>
+    <script src="./blossoms.js?v=20261209-motion"></script>
     <script src="./ink-particles.js?v=20261127"></script>
     <script src="./motion-articles.js?v=20261101-topics"></script>
-    <script defer src="./mobile-interactions.js?v=20261015-assets-4"></script>
+    <script defer src="./mobile-interactions.js?v=20261209-motion"></script>
     <script defer src="./mobile-botanicals.js?v=20261019-ink"></script>
     <script defer src="./mobile-wuxia.js?v=20261019-clarity"></script>
     <script defer src="./article-presentation.js?v=20261111-stagger"></script>

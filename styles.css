@@ -1564,9 +1564,7 @@ footer {
   transform: translate3d(0, -18px, 0) scale(0.96);
   transition:
     opacity 240ms var(--ease-ink),
-    transform 240ms var(--ease-ink),
-    display 240ms allow-discrete,
-    overlay 240ms allow-discrete;
+    transform 240ms var(--ease-ink);
 }
 
 .site-search-dialog::backdrop {

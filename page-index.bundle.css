@@ -1895,9 +1895,7 @@ footer {
   transform: translate3d(0, -18px, 0) scale(0.96);
   transition:
     opacity 240ms var(--ease-ink),
-    transform 240ms var(--ease-ink),
-    display 240ms allow-discrete,
-    overlay 240ms allow-discrete;
+    transform 240ms var(--ease-ink);
 }
 
 .site-search-dialog::backdrop {
@@ -6680,7 +6678,10 @@ html[data-theme="dark"] :is(.station-category-art,.achievement-cards img,.journe
 html[data-theme="dark"] .achievement-cards article:not(.unlocked) > img { filter: brightness(.85) saturate(.5); }
 
 @media(max-width:1080px) {
-  .site-search-dialog { height: min(720px,calc(var(--visual-viewport-height,100dvh) - 24px)); min-height: 0; max-height: calc(var(--visual-viewport-height,100dvh) - 24px); }
+  .site-search-dialog {
+    --search-height: calc(var(--visual-viewport-height,100dvh) - max(8px,var(--mobile-safe-top,0px)) - max(16px,var(--mobile-safe-bottom,0px)));
+    height: min(720px,var(--search-height)); min-height: 0; max-height: var(--search-height);
+  }
   .site-search-shell { height: 100%; max-height: 100%; }
   .site-search-results { min-height: 0; flex: 1 1 0; }
   .site-search-results .ink-state { min-height: 190px; }
@@ -7805,6 +7806,57 @@ html body .reading-tools :is(#increaseFont,#bookmarkArticle) { border: 0; }
 @media (max-height:560px) {
   body .site-search-shell > header { min-height: 44px; padding-bottom: 0; }
   html body .site-search-shell .site-quick-links { flex-wrap: nowrap; overflow-x: auto; }
+}
+
+/* A soft keyboard can shrink the dialog without changing the layout viewport. */
+@media (max-width:1080px) {
+  .site-search-dialog { container: search-panel / size; }
+  @container search-panel (max-height: 520px) {
+    body .site-search-shell {
+      position: relative;
+      padding: 8px 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    body .site-search-shell > header {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+    }
+    body .site-search-shell > header::before { content: none; }
+    body .site-search-shell > header div { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    html body .site-search-shell .site-search-field {
+      min-height: 44px;
+      margin-right: 50px;
+      padding: 6px 8px;
+      grid-template-columns: auto minmax(0,1fr);
+      gap: 8px;
+    }
+    html body .site-search-shell .search-type-filters { padding: 0; margin: 2px 0; }
+    body .site-search-shell .search-status:not([hidden]) { margin: 0; padding: 2px 6px; }
+    html body .site-search-shell .site-quick-links {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 4px 0 0;
+      padding: 0;
+    }
+    body .site-search-shell .site-search-results { min-height: 100px; padding: 0; }
+    body .site-search-results > .site-search-caption { padding: 4px 2px; }
+    html body .site-search-results > a.site-result { padding: 7px 2px; gap: 2px 8px; }
+  }
+  @container search-panel (max-height: 300px) {
+    /* Let the shortcuts scroll below the fold on landscape phones. */
+    body .site-search-shell { padding-block: 4px; }
+    body .site-search-shell > header { top: 4px; }
+    body .site-search-shell .site-search-results {
+      min-height: max(64px, calc(100cqh - 100px));
+      overscroll-behavior-y: auto;
+    }
+    body .site-search-results > .site-search-caption { padding-block: 1px; }
+  }
 }
 
 /* Outlying pages: let the illustrated controls and their labels carry the action. */
@@ -9137,4 +9189,175 @@ html[data-theme="dark"] .home-page :is(.spring-branch, .mobile-peach-branch) { f
 .home-page #guestbookList article p { margin: 8px 0 0; line-height: 1.7; }
 @media(max-width:760px) {
   .home-page #message .message-inner { grid-template-columns: minmax(0,1fr); gap: 24px; }
+}
+
+
+/* mobile-layout.css */
+@media (max-width:700px) {
+/* Phone layouts. Loaded last, only through the five public page bundles. */
+:root { --page-gutter: clamp(22px, 7vw, 36px); }
+.home-page #home {
+  min-height: calc(clamp(460px, 68svh, 650px) + var(--mobile-safe-top, 0px));
+  padding: calc(clamp(110px, 15svh, 150px) + var(--mobile-safe-top, 0px)) var(--page-gutter) 36px;
+  align-items: start;
+}
+.home-page #home .hero-copy h1 { margin-block: 28px 24px; }
+.home-page #home .hero-verse { color: var(--ink); letter-spacing: .05em; font-size: 15px; }
+.home-page #home .hero-actions { margin-top: 30px; }
+.home-page #home .hero-secondary-actions,
+html[data-theme] body.home-page .site-header > .site-search-trigger > span:nth-child(2) { display: none; }
+html[data-theme] body.home-page .site-header > .site-search-trigger { width: 44px; padding: 0; margin-inline: auto 8px; }
+
+/* The landscape ends on paper. Give each list a single, quiet heading. */
+.home-page :is(#articles,#videos,#links,#achievements),
+body:is([data-page="articles"],[data-page="videos"]) .article-page-shell,
+body.works-page main {
+  width: calc(100% - 2 * var(--page-gutter));
+  margin-inline: auto;
+}
+.home-page #articles { padding-top: 32px; }
+.home-page #videos { padding-top: 48px; }
+.home-page :is(#articles,#videos) .section-heading {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  min-height: 50px; margin-bottom: 22px; gap: 8px;
+}
+.home-page :is(#articles,#videos) .section-heading .chapter-paint,
+.home-page #articles .section-heading::before,
+.home-page :is(#articles,#videos) .section-heading h2::after { display: none; }
+.home-page :is(#articles,#videos) .section-heading h2 { margin: 0; font-size: 27px; }
+.home-page :is(#articles,#videos) .section-heading > p { margin: 0; padding: 0; }
+.home-page :is(#articles,#videos) .section-heading-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; letter-spacing: .04em; }
+.home-page #articles .article-card .card-content,
+body[data-page="articles"] .article-list-card .article-list-copy,
+body[data-page="videos"] .video-card-copy { padding-top: 22px; }
+.home-page #articles .article-card .card-content h3,
+body[data-page="articles"] .article-list-card .article-list-copy h2,
+body[data-page="videos"] .video-card-copy h2,
+.home-page #videos .home-video-card h3,
+.works-page .work-card .work-copy h2 {
+  font-size: clamp(20px, 5.65vw, 23px); line-height: 1.55; margin: 12px 0 10px; text-wrap: balance;
+}
+.home-page #articles .article-card .card-content p,
+body[data-page="articles"] .article-list-card .article-list-copy p,
+body[data-page="videos"] .video-card-copy > p,
+.home-page #videos .home-video-card p,
+.works-page .work-card .work-copy > p { font-size: 15px; line-height: 1.9; }
+.home-page .kurumi-portal { padding: 44px var(--page-gutter) 50px; }
+.home-page #links .friend-logo img { filter: saturate(.64); }
+.home-page #links .friend-card:is(:active,:focus-visible) img { filter: none; }
+.home-page #about { padding: 52px var(--page-gutter); }
+.home-page #achievements .achievement-cards { display: grid; grid-template-columns: 1fr; gap: 0; }
+.home-page #achievements .achievement-cards article {
+  display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center; padding: 14px 0;
+}
+.home-page #achievements .achievement-cards article + article { border-top: 1px solid var(--line); }
+.home-page #achievements .achievement-cards article img { width: 48px; height: 48px; }
+.home-page #achievements .achievement-cards article > div {
+  display: grid; width: 100%; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: baseline;
+}
+.home-page #achievementCards article strong { font-size: 17px; }
+.home-page #achievementCards article span { grid-area: 2 / 1 / 3 / -1; font-size: 13px; }
+.home-page #achievementCards article small { grid-area: 1 / 2; font-size: 12px; }
+.home-page #achievements .checkin-trail { width: 100%; max-width: none; }
+.home-page #message { padding-inline: var(--page-gutter); }
+
+/* Use the same title treatment on the three catalogs. */
+html[data-theme] body[data-page] .article-page-shell > .page-title.scene-banner,
+html[data-theme] body.works-page .works-hero.scene-banner {
+  min-height: 155px; height: auto; padding: 26px 0; justify-content: center; gap: 10px; margin-bottom: 16px;
+}
+body[data-page="articles"] .scene-banner > :is(.mobile-wuxia-chapter,p:not(.eyebrow)),
+body[data-page="videos"] .scene-banner > p:not(.eyebrow),
+.works-page .works-hero > div > p { display: none; }
+body[data-page="articles"] .scene-banner::after { display: none; }
+body[data-page="articles"] .scene-banner::before {
+  mask-image: linear-gradient(90deg,transparent,#000 65%),linear-gradient(0deg,transparent,#000 30%,#000 70%,transparent);
+  mask-composite: intersect;
+}
+html:not([data-theme="dark"]) body[data-page="articles"] .scene-banner::before { opacity: .74; }
+body .scene-banner .eyebrow { letter-spacing: .15em; }
+.works-page .works-toolbar { margin-bottom: 32px; }
+
+/* Mobile controls enhance the existing catalog. Without JS all panels remain visible. */
+.article-page-shell[data-panel] .article-bookshelf { grid-template-columns: minmax(0,1fr); margin: 0 0 14px; gap: 16px; }
+.catalog-tools { min-width: 0; }
+.catalog-tools > label {
+  display: flex; align-items: center; gap: 12px; min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.catalog-tools > label:focus-within { border-color: var(--cinnabar); }
+.catalog-tools > label::before {
+  content: ""; width: 18px; height: 18px; background: var(--ink-soft);
+  mask: url('./assets/mobile-ui/search.svg') center/contain no-repeat;
+}
+.catalog-tools #articleSearch {
+  flex: 1; min-width: 0; min-height: 46px; padding: 0; background: none; border: 0;
+  color: var(--ink); font: 16px/1.6 var(--font-body);
+}
+.catalog-switches { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.catalog-switches button {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 4px 0 0; min-height: 55px; background: transparent; border: 0;
+  color: var(--ink); font: 15px/1.6 var(--font-body); letter-spacing: .06em; cursor: pointer;
+}
+.catalog-switches button::after {
+  content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.catalog-switches button[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.catalog-switches button:is([aria-expanded="true"],.has-selection) { color: var(--cinnabar); }
+.article-page-shell[data-panel]:not([data-panel="courses"]) #courseShelf,
+.article-page-shell[data-panel]:not([data-panel="filters"]) #catalogFilters,
+.article-page-shell[data-panel]:not([data-panel="filters"]) #catalogTopics .theme-filter-bar,
+.article-page-shell[data-panel]:not(.has-query):not([data-panel="filters"]) #catalogTopics,
+.article-page-shell[data-panel] #courseShelfTitle { display: none; }
+.article-page-shell[data-panel] #courseShelf { margin-bottom: 16px; }
+body[data-page="articles"] [data-panel="filters"] #catalogFilters:has(#sortArticles) {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 12px; margin: 0 0 8px; padding: 0;
+}
+body[data-page="articles"] #catalogTopics {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; min-height: 0; margin: 0 0 16px;
+}
+#catalogTopics #clearFilters {
+  padding: 0; min-height: 44px; border: 0; background: none; box-shadow: none;
+  font-size: 13px; color: var(--ink-soft);
+}
+body[data-page="articles"] #catalogFilters .animated-select__trigger { padding-inline: 5px; font-size: 14px; }
+body[data-page="articles"] #catalogTopics.filter-summary:has(#topicFilters button) .topic-swipe-hint { display: none; }
+body[data-page="articles"] #catalogTopics .theme-filter-bar { grid-column: 1/-1; flex-wrap: wrap; gap: 6px; }
+body[data-page="articles"] #catalogTopics .topic-filter-list {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); flex: 1 0 100%; gap: 4px; padding: 0;
+  mask-image: none; -webkit-mask-image: none; animation: none;
+}
+#catalogTopics #topicFilters button { padding-inline: 4px; min-height: 44px; }
+body[data-page="articles"] #catalogTopics .keyword-filters { width: 100%; }
+body[data-page="articles"] #catalogTopics .keyword-filters summary { max-width: 100%; min-height: 44px; }
+body[data-page="articles"] #catalogTopics .keyword-panel { position: static; padding: 14px 0; box-shadow: none; border: 0; background: none; }
+body[data-page="articles"] #catalogTopics #articleResultCount { margin: 0; font-size: 13px; }
+.article-bookshelf #readingReturn { padding: 0 0 12px; border: none; border-bottom: 1px solid var(--line); box-shadow: none; background: none; }
+.article-bookshelf #readingReturn::before { display: none; }
+.article-bookshelf #readingReturn h2 { font-size: 20px; }
+#readingReturn .reading-return-list { margin-top: 0; max-height: 160px; overflow-y: auto; }
+#readingReturn .reading-return-card { grid-template-columns: 50px minmax(0,1fr) auto; gap: 4px 10px; padding: 8px 0; border: none; }
+#readingReturn .reading-return-card strong { font-size: 15px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+@media (prefers-reduced-motion:no-preference) {
+  .catalog-switches button::after { transition: transform .22s ease; }
+  [data-panel="courses"] #courseShelf, [data-panel="filters"] :is(#catalogFilters,#catalogTopics) { animation: catalog-enter .24s ease-out; }
+  @keyframes catalog-enter { from { opacity: 0; translate: 0 -5px; } }
+}
+
+/* Keep the reading column and message paper; simplify only the comment furniture. */
+#comments .comment-heading .eyebrow, #comments .comment-heading p:last-child,
+#commentHelp :is(.comment-card-art,.comment-shortcut,.attachment-tally,strong) { display: none; }
+#comments .comment-heading { padding-bottom: 16px; }
+#comments #commentForm { padding-inline: 0; }
+#comments #commentHelp { display: block; padding: 6px 0 0; border: 0; font-size: 13px; }
+#commentHelp .comment-upload-note { display: block; padding: 0; }
+@media (max-width: 360px) {
+  .home-page #about .traits { gap: 6px; }
+  .home-page #about .traits span { padding-inline: 6px; }
+  .home-page #about .works-log-item { grid-template-columns: 1fr; gap: 4px; }
+  .home-page #home .hero-actions { gap: 16px; }
+}
+
 }

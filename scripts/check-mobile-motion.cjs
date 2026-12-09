@@ -162,7 +162,12 @@ async function visibleDockRects(page) {
       const context = await prepare(browser, { width: mobile ? 390 : 1440, height: 844 }, mode, mobile);
       const page = await context.newPage(); await ready(page, 'index.html'); await trackRipples(page);
       if (mobile) await page.touchscreen.tap(110,140); else await page.mouse.click(110,140);
+      assert.equal(await page.evaluate(() => window.auditRipples), 0, 'blank paper stays quiet');
+      const trigger = page.locator('.site-search-trigger');
+      if (mobile) await trigger.tap(); else await trigger.click();
       assert.equal(await page.evaluate(() => window.auditRipples), mobile ? 0 : 1, 'reduced motion and desktop click count');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.body.classList.contains('search-dialog-open'));
       if (mobile) {
         await page.locator('.menu-toggle').tap();await page.locator('.nav-summon-petals').tap();
         assert.equal(await page.locator('.manual-petal').count(), 0);

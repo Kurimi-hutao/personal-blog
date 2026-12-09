@@ -13,6 +13,45 @@ let activeTopic = "";
 const topicFilters = document.querySelector('#topicFilters');
 const keywordSearch = document.querySelector('#keywordSearch');
 const moreFilters = document.querySelector('#moreFilters');
+const catalogTools = document.querySelector('.catalog-tools');
+const catalogShell = document.querySelector('.article-page-shell');
+const compactCatalog = matchMedia('(max-width: 700px)');
+const catalogButtons = catalogTools.querySelectorAll('button');
+const catalogFilters = document.querySelector('#catalogFilters');
+const searchLabel = searchInput.closest('label');
+
+// Keep one search field and one set of filters across orientation changes.
+function setCatalogPanel(panel) {
+  if (panel !== 'filters') moreFilters.open = false;
+  catalogShell.dataset.panel = panel;
+  catalogButtons[0].setAttribute('aria-expanded', String(panel === 'courses'));
+  catalogButtons[1].setAttribute('aria-expanded', String(panel === 'filters'));
+}
+function layoutCatalog() {
+  catalogTools.hidden = !compactCatalog.matches;
+  if (compactCatalog.matches) {
+    catalogTools.prepend(searchLabel);
+    resultCount.after(clearFilters);
+    setCatalogPanel(document.querySelector('.course-volume[open]') ? 'courses' : '');
+  } else {
+    catalogFilters.prepend(searchLabel);
+    catalogFilters.append(clearFilters);
+    delete catalogShell.dataset.panel;
+  }
+}
+catalogButtons.forEach((button, index) => {
+  const panel = index === 0 ? 'courses' : 'filters';
+  button.addEventListener('click', () => setCatalogPanel(catalogShell.dataset.panel === panel ? '' : panel));
+});
+catalogShell.addEventListener('keydown', event => {
+  const panel = catalogShell.dataset.panel;
+  if (!panel || event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+      event.target.closest('#moreFilters, .animated-select, input[type="search"]')) return;
+  setCatalogPanel('');
+  catalogButtons[panel === 'courses' ? 0 : 1].focus();
+});
+compactCatalog.addEventListener('change', layoutCatalog);
+layoutCatalog();
 const topicDefinitions = [
   ['AI 学习', /人工智能|机器学习|深度学习|强化学习|大模型|生成式|提示词|智能体|入门|学习路线|\bai\b|llm|chatgpt|agent|prompt/i],
   ['神经网络', /神经网络|感知机|卷积|循环网络|注意力|transformer|cnn|rnn|lstm|架构|激活函数|反向传播/i],
@@ -24,6 +63,10 @@ const topicDefinitions = [
   ['设计创作', /设计|创作|绘画|插画|视觉|艺术|动画|摄影|排版|字体|视频|剪辑|水墨|ui|ux|figma|blender|after effects/i],
 ];
 function syncFilterControls() {
+  const filtered = Boolean(activeTopic || activeTag || categoryFilter.value || sortArticles.value !== 'newest');
+  catalogButtons[1].classList.toggle('has-selection', filtered);
+  catalogButtons[1].setAttribute('aria-label', filtered ? '筛选与排序，已应用' : '筛选与排序');
+  catalogShell.classList.toggle('has-query', filtered || Boolean(searchInput.value.trim()));
   topicFilters.querySelectorAll('button').forEach(button => {
     const selected = button.dataset.topic === activeTopic;
     if (selected && button.getAttribute('aria-pressed') !== 'true') {
@@ -351,6 +394,9 @@ searchInput.addEventListener("input", () => scheduleRenderArticles(150));
 categoryFilter.addEventListener("change", () => renderArticles());
 sortArticles.addEventListener("change", () => renderArticles());
 clearFilters.addEventListener("click", () => {
+  if (compactCatalog.matches && catalogShell.dataset.panel !== 'filters' && document.activeElement === clearFilters) {
+    catalogButtons[1].focus({ preventScroll: true });
+  }
   searchInput.value = "";
   categoryFilter.value = "";
   activeTag = "";
@@ -426,6 +472,7 @@ function openLinkedDirectory() {
   const list = document.getElementById(location.hash.slice(1));
   const volume = list?.closest('.course-volume');
   if (!volume) return;
+  if (compactCatalog.matches) setCatalogPanel('courses');
   volume.open = true;
   volume.querySelector('summary').scrollIntoView({ block: 'nearest' });
 }

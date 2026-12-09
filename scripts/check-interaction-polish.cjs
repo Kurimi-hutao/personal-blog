@@ -29,7 +29,58 @@ const out = path.resolve('outputs/interaction-polish-20261019'); fs.mkdirSync(ou
         await p.screenshot({ path: path.join(out, `search-${width}.png`) });
       });
       await p.locator('[data-search-close]').click(); await p.waitForFunction(() => !document.querySelector('.site-search-dialog').open);
+      if (width < 1081) {
+        const available = width === 320 ? 280 : width === 390 ? 430 : 210;
+        await p.setViewportSize({ width, height: width === 320 ? 568 : width === 390 ? 844 : 390 });
+        await p.goto('http://localhost:8000/index.html');
+        await p.locator('.ink-site-loader').waitFor({ state: 'hidden' });
+        await p.locator('.site-search-trigger').tap();
+        await p.locator('.site-search-field input').fill('片刻');
+        await p.locator('a.site-result').first().waitFor();
+        // Keep media queries at the original screen size, as on a phone with the keyboard open.
+        await p.evaluate(h => {
+          Object.defineProperty(visualViewport, 'height', { configurable: true, value: h });
+          visualViewport.dispatchEvent(new Event('resize'));
+        }, available);
+        await p.waitForFunction(h => {
+          const dialog = document.querySelector('.site-search-dialog');
+          return dialog.getBoundingClientRect().bottom <= h && !dialog.getAnimations().length;
+        }, available, { timeout: 4000 });
+        await check(`keyboard leaves first result readable at ${width}px`, async () => {
+          const bounds = await p.evaluate(() => {
+            const rect = s => document.querySelector(s).getBoundingClientRect();
+            const title = rect('a.site-result strong'), list = rect('.site-search-results');
+            const close = rect('[data-search-close]');
+            return { first: title.top, last: title.bottom, top: list.top, bottom: list.bottom,
+              height: list.height, close: close.width, overlap: rect('.site-search-field').right > close.left };
+          });
+          assert(bounds.first >= bounds.top && bounds.last <= Math.min(bounds.bottom, available), JSON.stringify(bounds));
+          assert(bounds.close >= 44 && !bounds.overlap);
+          await p.screenshot({ path: path.join(out, `keyboard-${width}.png`), clip: { x: 0, y: 0, width, height: available } });
+        });
+        await p.locator('[data-search-close]').tap();
+        await p.waitForFunction(() => !document.body.classList.contains('search-dialog-open'));
+        await p.evaluate(() => { delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')); });
+      }
       if (width === 390) {
+        const touch = await c.newCDPSession(p);
+        for (const selector of ['.article-card', '.home-video-card']) {
+          await check(`whole card responds and releases on swipe: ${selector}`, async () => {
+            const card = p.locator(selector).first();
+            await card.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await p.waitForTimeout(750);
+            const box = await card.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+            await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+            try {
+              await p.waitForFunction(s => Number(getComputedStyle(document.querySelector(s)).scale) < 1, selector, { timeout: 1500 });
+              await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - 50 }] });
+              await p.waitForFunction(s => getComputedStyle(document.querySelector(s)).scale === 'none', selector, { timeout: 1500 });
+            } finally {
+              await touch.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+            }
+          });
+        }
+        await p.goto('http://localhost:8000/articles.html');
         await p.setViewportSize({ width, height: 844 });
         const target = p.locator('.article-list-card').first(); await target.scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
         const rect = await target.boundingBox(); const x = rect.x + 30, y = Math.max(100, rect.y + 35);

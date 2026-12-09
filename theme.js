@@ -256,6 +256,7 @@
     }
   }
   let searchClosing = false;
+  let searchOpeningTimer;
   let searchReturnFocus = null;
   let bookmarksMode = false;
   const bookmarksButton = searchDialog.querySelector('[data-search-bookmarks]');
@@ -498,9 +499,9 @@
     searchInput.placeholder = '搜索文章、视频、作品或标签……';
     renderSearchResults("");
     searchInput.focus({ preventScroll: true });
-    window.setTimeout(() => {
+    searchOpeningTimer = window.setTimeout(() => {
       searchDialog.classList.remove("is-opening");
-    }, reducedMotionQuery.matches ? 0 : 230);
+    }, reducedMotionQuery.matches ? 0 : 360);
     searchLimit = 8;
     if (searchableWorks === null) {
       searchableWorks = window.ContentCache?.read('search')?.items || window.SEO_FEED || null;
@@ -512,18 +513,25 @@
   function closeSearchAnimated() {
     if (!searchDialog.open || searchClosing) return;
     searchClosing = true;
+    clearTimeout(searchOpeningTimer);
     searchDialog.classList.remove("is-opening");
     searchDialog.classList.add("is-closing");
-    window.setTimeout(() => {
+    const finish = () => {
       searchDialog.close();
       searchClosing = false;
       searchDialog.classList.remove("is-closing");
-    }, reducedMotionQuery.matches ? 1 : 250);
+    };
+    // A reversed entrance can finish sooner than the full CSS duration.
+    const fade = !reducedMotionQuery.matches && searchDialog.getAnimations()
+      .find(animation => animation.transitionProperty === 'opacity');
+    if (fade) fade.finished.then(finish, finish);
+    else finish();
   }
 
   searchButton.addEventListener("click", () => openSearch(searchButton));
   searchDialog.querySelector("[data-search-close]").addEventListener("click", closeSearchAnimated);
   searchDialog.addEventListener("close", () => {
+    if (searchDialog.open) return;
     document.documentElement.classList.remove("search-dialog-open");
     document.body.classList.remove("search-dialog-open");
     mobileChromeController?.forceVisible();

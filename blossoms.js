@@ -6,6 +6,7 @@
   const media = new URL('assets/spring-ink/small/', document.currentScript.src);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 700px)');
+  const compactTouch = matchMedia('(max-width: 1080px) and (pointer: coarse)');
   const home = document.body.classList.contains('home-page');
   const layer = document.createElement('div');
   layer.className = 'blossom-field';
@@ -151,7 +152,9 @@
       // frame already contains flowers from the top edge to the bottom.
       const start = shower ? progress * 102 - 10 : -8;
       const travel = shower ? range(82, 115) : 118;
-      const duration = (shower ? range(4600, 6600) : range(17500, 24500)) / (.8 + depth * .45);
+      const duration = shower && compactTouch.matches
+        ? range(2600, 3400)
+        : (shower ? range(4600, 6600) : range(17500, 24500)) / (.8 + depth * .45);
       const opacity = (shower ? .54 : home ? .48 : .36) + depth * .38;
       const frames = Array.from({length: 15}, (_, j) => {
         const t = j / 14;
@@ -203,7 +206,7 @@
     }
     if (pendingShower) {
       removeAll('.blossom-shower');
-      populate(sparse ? 24 : 40, true);
+      populate(compactTouch.matches ? 8 : sparse ? 24 : 40, true);
       pendingShower = false;
     }
   }

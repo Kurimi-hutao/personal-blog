@@ -472,6 +472,57 @@ html body .reading-tools :is(#increaseFont,#bookmarkArticle) { border: 0; }
   html body .site-search-shell .site-quick-links { flex-wrap: nowrap; overflow-x: auto; }
 }
 
+/* A soft keyboard can shrink the dialog without changing the layout viewport. */
+@media (max-width:1080px) {
+  .site-search-dialog { container: search-panel / size; }
+  @container search-panel (max-height: 520px) {
+    body .site-search-shell {
+      position: relative;
+      padding: 8px 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    body .site-search-shell > header {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+    }
+    body .site-search-shell > header::before { content: none; }
+    body .site-search-shell > header div { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    html body .site-search-shell .site-search-field {
+      min-height: 44px;
+      margin-right: 50px;
+      padding: 6px 8px;
+      grid-template-columns: auto minmax(0,1fr);
+      gap: 8px;
+    }
+    html body .site-search-shell .search-type-filters { padding: 0; margin: 2px 0; }
+    body .site-search-shell .search-status:not([hidden]) { margin: 0; padding: 2px 6px; }
+    html body .site-search-shell .site-quick-links {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin: 4px 0 0;
+      padding: 0;
+    }
+    body .site-search-shell .site-search-results { min-height: 100px; padding: 0; }
+    body .site-search-results > .site-search-caption { padding: 4px 2px; }
+    html body .site-search-results > a.site-result { padding: 7px 2px; gap: 2px 8px; }
+  }
+  @container search-panel (max-height: 300px) {
+    /* Let the shortcuts scroll below the fold on landscape phones. */
+    body .site-search-shell { padding-block: 4px; }
+    body .site-search-shell > header { top: 4px; }
+    body .site-search-shell .site-search-results {
+      min-height: max(64px, calc(100cqh - 100px));
+      overscroll-behavior-y: auto;
+    }
+    body .site-search-results > .site-search-caption { padding-block: 1px; }
+  }
+}
+
 /* Outlying pages: let the illustrated controls and their labels carry the action. */
 html body.pet-page .action-grid button,
 html body.pet-page :is(.mini-toggle,.text-control,.visit-control,.pet-entry-replay),

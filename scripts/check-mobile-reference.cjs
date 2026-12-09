@@ -51,6 +51,7 @@ fs.mkdirSync(output,{recursive:true});
             await fit('long title');
             await page.locator('#clearFilters').click();
             await page.waitForFunction(()=>document.querySelectorAll('.article-list-card').length===5);
+            if (await page.locator('.catalog-tools').isVisible()) await page.locator('[aria-controls="catalogFilters catalogTopics"]').click();
             await page.locator('.animated-select__trigger').first().click();
             await page.locator('.animated-select__panel').first().waitFor({state:'visible'});
             await page.keyboard.press('Escape');
