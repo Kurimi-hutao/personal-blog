@@ -85,7 +85,7 @@
     navigation.append(primary, secondary);
     const inertBeforeMenu = new Map();
     navigation.classList.add("site-nav");
-    const mobileNavigation = matchMedia('(max-width:900px)');
+    const mobileNavigation = matchMedia('(max-width:1080px)');
     navigation.inert = mobileNavigation.matches;
     if (!navigation.id) navigation.id = "siteNav";
 

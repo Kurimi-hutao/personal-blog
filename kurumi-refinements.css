@@ -76,6 +76,15 @@
   cursor: pointer;
 }
 .kurumi-page .kurumi-motion-toggle[hidden] { display: none; }
+@media (min-width: 901px) {
+  .kurumi-page .kurumi-motion-toggle {
+    right: max(78px, calc(60px + env(safe-area-inset-right)), calc((100vw - 1180px) / 2));
+  }
+}
+@media (min-width: 841px) {
+  .kurumi-page .kurumi-profile-copy { container-type: inline-size; }
+  .kurumi-page .kurumi-profile-copy h2 { font-size: min(15.7cqi,72px); line-height: 1.2; }
+}
 .kurumi-page .kurumi-motion-toggle:disabled { cursor: default; opacity: .75; }
 .kurumi-page .kurumi-motion-toggle:focus-visible { outline: 2px solid #f6efe1; outline-offset: 4px; }
 .kurumi-page .kurumi-hero-media[data-motion="paused"] ~ .kurumi-hero-depth { animation-play-state: paused; }
@@ -122,10 +131,14 @@
   box-shadow: none;
 }
 .kurumi-page .kurumi-art-grid .gallery-image-button {
+  flex: none;
   height: clamp(230px, 60vw, 380px);
   width: 100%;
   background: var(--paper-deep);
   cursor: zoom-in;
+}
+@media (max-width:620px) {
+  .kurumi-page .kurumi-art-grid .gallery-image-button { height: clamp(230px,66vw,336px); }
 }
 .kurumi-page .kurumi-art-grid .gallery-image-button img {
   display: block;

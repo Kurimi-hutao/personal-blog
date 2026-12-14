@@ -65,7 +65,13 @@ const out=path.resolve('outputs/interaction-fixes-20261016');fs.mkdirSync(out,{r
   await p.locator('#cancelReply').click();assert.equal(await p.locator('#replyContext').isVisible(),false);
   if(width<=600){await p.locator('.reading-toc-trigger').click();await p.locator('.reading-toc-dialog a').last().click();assert.equal(await p.locator('.reading-toc-dialog').isVisible(),false);}
   for(const file of ['articles.html','videos.html','works.html','kurumi.html','pet.html']){
-   await ready(file);if(file==='pet.html')await p.waitForTimeout(5000);await fit();
+   await ready(file);
+   if(file==='pet.html'){
+    await p.locator('#petEntry').waitFor({state:'hidden'});
+    await p.locator('.pet-cushion').evaluate(e=>e.decode());
+   }
+   if(file==='articles.html' && width<=700)await p.locator('[aria-controls="catalogFilters catalogTopics"]').click();
+   await fit();
    if(file==='articles.html'||file==='videos.html'){await p.locator('.animated-select__trigger').first().click();await p.locator('.animated-select__panel:visible').first().waitFor({state:'visible'});await p.keyboard.press('Escape');}
    if(file==='pet.html'){assert(await p.locator('.pet-cushion').evaluate(e=>e.complete&&e.naturalWidth>0));await snap('pet');}
   }

@@ -190,11 +190,6 @@ html[data-theme="dark"] .comment-card-art {
   }
   body[data-page="articles"] .page-title.scene-banner h1 { margin-block:4px; }
   body[data-page="articles"] .theme-filter-bar { flex-wrap:nowrap; align-items:center; }
-  body[data-page="articles"] .topic-filter-list {
-    flex:1 1 0; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-inline:contain;
-    scroll-snap-type:x proximity; scrollbar-width:thin;
-  }
-  body[data-page="articles"] .topic-filter-list button { scroll-snap-align:start; }
   body[data-page="articles"] .keyword-filters { width:auto; }
   body[data-page="articles"] .keyword-filters summary { max-width:9em; }
   html[data-theme] body[data-page="articles"] .page-title.scene-banner {

@@ -132,10 +132,12 @@ function renderArticle(article) {
       body.appendChild(player);
       setupVideoExperience(player, article);
     }
-    const description = document.createElement("div");
-    description.className = "video-description";
-    description.innerHTML = window.blogMarkdown.renderArticle(article.content || article.excerpt, article.title);
-    if (article.content || article.excerpt) body.appendChild(description);
+    if (article.content?.trim() && article.content.trim() !== article.excerpt?.trim()) {
+      const description = document.createElement("div");
+      description.className = "video-description";
+      description.innerHTML = window.blogMarkdown.renderArticle(article.content, article.title);
+      body.appendChild(description);
+    }
   } else {
     body.innerHTML = window.blogMarkdown.renderArticle(article.content, article.title);
   }

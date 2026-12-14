@@ -109,7 +109,7 @@ body :is(.ink-button,.text-button,.ink-control,.works-toolbar button,.theme-filt
     background:color-mix(in srgb,var(--control-seal) 88%,var(--control-ink)); border-color:var(--control-ink); translate:0 -1px;
   }
   body :is(.text-button,.ink-button.secondary,.ink-control--paper,.reading-tools button,.article-actions button,
-    .mini-toggle,.works-toolbar button,.theme-filter-bar button,.tag-filter-list button):not(:disabled):hover {
+    .mini-toggle,.works-toolbar button,.theme-filter-bar button,.tag-filter-list button):not(:disabled,.active,[aria-pressed="true"]):hover {
     color:var(--control-seal); border-color:var(--control-seal); background:var(--control-tint);
   }
   body :is(.text-link,.ink-control--quiet):hover { text-decoration:underline; text-underline-offset:6px; }

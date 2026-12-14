@@ -11,7 +11,7 @@
 
 @media (max-width: 1080px) {
   :root { --mobile-safe-top: env(safe-area-inset-top, 0px); --mobile-safe-bottom: env(safe-area-inset-bottom, 0px); --mobile-safe-left: env(safe-area-inset-left, 0px); --mobile-safe-right: env(safe-area-inset-right, 0px); --font-body: "Blog Mobile Serif", "Songti SC", SimSun, serif; --font-heading: var(--font-body); }
-  .site-header, .site-header.scrolled { min-height: 66px; height: calc(66px + var(--mobile-safe-top)); padding: var(--mobile-safe-top) 24px 0; gap: 12px; background: var(--paper); border: 0; box-shadow: none; }
+  .site-header, .site-header.scrolled { --mobile-header-height: calc(66px + var(--mobile-safe-top)); min-height: 66px; height: var(--mobile-header-height); padding: var(--mobile-safe-top) 24px 0; gap: 12px; background: var(--paper); border: 0; box-shadow: none; }
   .site-header .brand { gap: 9px; }
   .site-header .brand-icon { width: 30px; height: 30px; }
   .site-header .brand-name { display: inline; font: 400 22px/1.4 var(--brush); letter-spacing: .02em; }
@@ -22,7 +22,7 @@
   .menu-toggle.open span:not(.sr-only) { width: 20px; }
   .site-header .site-nav {
     display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
-    width: 100%; height: var(--visual-viewport-height, 100dvh); gap: 0 !important;
+    width: 100%; top: var(--mobile-header-height); height: calc(var(--visual-viewport-height, 100dvh) - var(--mobile-header-height)); gap: 0 !important;
     padding: calc(142px + var(--mobile-safe-top)) 30px 34px !important;
     background: var(--paper); isolation: isolate;
     transform: none; transition: opacity 200ms ease, visibility 0s linear 200ms;
@@ -172,7 +172,7 @@
   .nav-secondary { padding-top: 18px; }
   .nav-utilities { margin-top: 22px; padding-top: 10px; }
 }
-@media (max-height: 440px) and (min-width: 600px) and (max-width: 1080px) {
+@media (max-height: 560px) and (min-width: 540px) and (max-width: 1080px) {
   .site-header .site-nav { padding-top: 88px !important; }
   .mobile-nav-heading { margin-bottom: 8px; }
   .nav-primary { display: flex; gap: 30px; }

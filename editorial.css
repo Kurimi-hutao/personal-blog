@@ -21,6 +21,15 @@
 .article-table-scroll th {
   white-space: nowrap
 }
+@media (max-width: 900px) {
+  .article-body .article-table-scroll table:not(:has(tr > :nth-child(4))) {
+    min-width: 100%;
+  }
+  .article-body .article-table-scroll table:not(:has(tr > :nth-child(4))) :is(th,td) {
+    min-width: 5em;
+    padding-inline: 8px;
+  }
+}
 .lost-page .article-detail-shell {
   padding-top: clamp(120px,22svh,260px);
   min-height: 100svh
@@ -101,7 +110,7 @@
   border-bottom: 1px solid var(--line)
 }
 .article-filters:has(#sortArticles) {
-  grid-template-columns: minmax(0,1fr) 160px 150px auto
+  grid-template-columns: minmax(0,1fr) minmax(122px,20%) minmax(122px,18%) auto
 }
 .article-filters>label {
   min-width: 0
@@ -403,6 +412,11 @@
 }
 .article-detail-shell {
   max-width: 820px
+}
+@media (min-width:901px) and (max-width:1399px) {
+  body.has-mobile-reading-bar .article-detail-shell {
+    max-width: min(820px, calc(100% - 160px));
+  }
 }
 .article-body table {
   min-width: 0;

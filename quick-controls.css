@@ -17,6 +17,17 @@ html[data-theme="dark"] .theme-toggle { --dock-art:url('./assets/ink-dock/sun.we
   }
   html body .mobile-control-dock .wind-label { display:none; }
   html body .mobile-control-dock > .back-to-top:not(.visible) { visibility:hidden; pointer-events:none; }
+  /* Between the phone header and the wide sidebar, the TOC shares the dock. */
+  @media (max-width:1399px) {
+    html body .mobile-control-dock > .reading-toc-trigger:not([hidden]) {
+      position: static; display: flex; flex-direction: column; gap: 3px;
+      width: 48px; height: 48px; padding: 0; font-size: 13px; line-height: 1.25;
+      color: var(--ink); background: var(--paper); pointer-events: auto;
+    }
+    html body .mobile-control-dock > .reading-toc-trigger:is(:hover,:focus-visible) {
+      color: var(--cinnabar); border-color: currentColor;
+    }
+  }
 
   html[data-theme] body .mobile-control-dock > :is(.theme-toggle,.wind-toggle,.back-to-top) {
     border:0; border-radius:50%; background:transparent; box-shadow:none; font-size:0;

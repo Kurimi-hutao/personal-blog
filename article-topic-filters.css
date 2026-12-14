@@ -1,7 +1,7 @@
 /* Article index only: two compact rows, with keyword options in an overlay. */
 body[data-page="articles"] .filter-summary { display:block; position:relative; overflow:visible; }
 body[data-page="articles"] .theme-filter-bar { display:flex; align-items:center; gap:12px; min-width:0; }
-body[data-page="articles"] .topic-filter-list { display:flex; flex:1; flex-wrap:nowrap; gap:8px; min-width:0; overflow-x:auto; padding:4px 0 8px; scrollbar-width:thin; }
+body[data-page="articles"] .topic-filter-list { display:flex; flex:1; flex-wrap:wrap; gap:4px 6px; min-width:0; padding:4px 0 8px; }
 body[data-page="articles"] .theme-filter-bar button,
 body[data-page="articles"] .keyword-filters summary { font:inherit; font-size:13px; letter-spacing:0; white-space:nowrap; }
 body[data-page="articles"] .tag-filter-list button { flex:none; min-height:36px; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink-soft); cursor:pointer; transition:color .18s,background .18s,border-color .18s; }

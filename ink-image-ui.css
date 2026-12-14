@@ -1,6 +1,6 @@
 /* Generated, transparent xuan-paper artwork. Semantics remain on native controls. */
 .video-card-visual { position: relative; }
-.video-duration {
+.video-card-visual .video-duration {
   position: absolute; right: 10px; bottom: 10px; z-index: 3; padding: 3px 7px;
   border-radius: 2px; background: #152520e6; color: #fff8ec;
   font: 500 12px/1.4 system-ui,sans-serif; font-variant-numeric: tabular-nums;

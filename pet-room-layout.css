@@ -68,6 +68,10 @@
 :is(#petRoom,#petLogDialog) .profile-avatar { grid-row:1 / 3; width:48px; height:48px; border:2px solid #ae8753; }
 :is(#petRoom,#petLogDialog) .profile-row > div { grid-area:1 / 2 / 3 / 3; }
 :is(#petRoom,#petLogDialog) .profile-row strong { font:600 18px/1.5 var(--serif); color:#302e25; }
+:is(#petRoom,#petLogDialog) .profile-level { white-space:nowrap; font-size:14px; font-weight:400; }
+@media (max-width:1100px) {
+  :is(#petRoom,#petLogDialog) .profile-row strong { display:grid; line-height:1.3; }
+}
 :is(#petRoom,#petLogDialog) .profile-row small { font-size:12px; color:#665e50; }
 :is(#petRoom,#petLogDialog) .coin-count { grid-area:1 / 3; display:flex; align-items:baseline; gap:4px; color:#655036; font:12px var(--serif); }
 :is(#petRoom,#petLogDialog) .coin-count b { font-size:19px; color:#93502c; }

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, mkdtemp, copyFile } from 'node:fs/promises';
+import { readFile, mkdtemp, copyFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { buildSEO, publicRows, filename, json } from './build-seo.mjs';
+test.before(() => mkdir(path.resolve('outputs'), { recursive: true }));
 test('public visibility excludes drafts, deleted and scheduled content',()=>{
  const a={slug:'public',title:'Public',published:true};
  assert.equal(publicRows([a,{...a,slug:'draft',published:false},{...a,slug:'deleted',deleted_at:'2026-01-01'},{...a,slug:'scheduled',scheduled_at:'2999-01-01'}]).length,1);
@@ -38,6 +39,7 @@ test('prerendered video cards and metadata use the matching site-hosted cover', 
   }
   const row = {
     id: 'newton', slug: 'isaac-newton-bilibili-video', title: 'Isaac Newton',
+    excerpt: '一段只出现在页首的视频简介',
     content_type: 'video', published: true, published_at: '2026-10-19T09:00:00Z',
     video_url: 'https://www.bilibili.com/video/BV1V2J16ME7Z/',
     video_poster: 'https://uhcmzlhzrgyjnvqnnpss.supabase.co/storage/v1/object/public/article-attachments/bilibili-covers/BV1V2J16ME7Z.jpg',
@@ -50,6 +52,7 @@ test('prerendered video cards and metadata use the matching site-hosted cover', 
   }
   const detail = await readFile(path.join(output, entry.file), 'utf8');
   assert(detail.includes('property="og:image" content="' + local + '"'));
+  assert.equal(detail.match(/<body\b[\s\S]*<\/body>/)[0].split(row.excerpt).length - 1, 1);
   const alternate = 'https://cdn.example.org/replacement.jpg';
   await buildSEO({ root, output, rows: [{ ...row, video_poster: alternate }] });
   for (const file of ['index.html', 'videos.html']) {

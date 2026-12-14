@@ -115,6 +115,17 @@
   .article-list-card .course-byline { transition: background-size 180ms ease-out; }
 }
 .course-volume { scroll-margin-block-start: 96px; }
+@media (min-width:701px) {
+  body[data-page="articles"] .scene-banner::before {
+    mask-image: linear-gradient(to right,transparent,rgba(0,0,0,.18) 27%,#000 56%),
+                linear-gradient(to bottom,#000 85%,transparent);
+    mask-composite: intersect;
+  }
+  body[data-page="articles"] .scene-banner > p:not(.eyebrow) {
+    max-width: 50%;
+    color: var(--ink);
+  }
+}
 @media (max-width:1199px) {
   .article-bookshelf { grid-template-columns: minmax(0,1fr); }
 }
@@ -137,6 +148,9 @@
   }
   .article-page-shell > .scene-banner, .article-page-shell .catalog-results {
     grid-column: 2; width: 100%; max-width: 1200px; justify-self: center; min-width: 0;
+  }
+  body[data-page="articles"] .article-page-shell:has(#readingReturn[hidden]) {
+    grid-template-columns: clamp(218px,15vw,294px) minmax(0,1fr) clamp(48px,50vw - 600px,min(12vw,246px));
   }
   .article-page-shell > .scene-banner { margin-bottom: 0; }
   .article-page-shell > .article-bookshelf { display: contents; }

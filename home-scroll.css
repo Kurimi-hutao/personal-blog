@@ -253,6 +253,29 @@ html[data-theme="dark"] .home-page :is(.spring-branch, .mobile-peach-branch) { f
   .home-page .hero .spring-scene :is(.spring-mist, .spring-foreground) { display: none; }
   .home-page .hero .spring-branch { width: 42%; }
 }
+@media (min-width:901px) {
+  .home-page .vertical-note { right: max(84px,5vw); bottom: 52px; }
+  .home-page #home .hero-actions .text-button { display: inline-flex; align-items: center; }
+}
+/* Keep the title and both primary links above the fold in short landscape windows. */
+@media (min-width:540px) and (max-width:1080px) and (max-height:520px) {
+  body.home-page #home {
+    padding-top: calc(84px + var(--mobile-safe-top,0px));
+    padding-bottom: 28px;
+    min-height: 100svh;
+    align-items: start;
+  }
+  body.home-page #home .hero-copy { margin-block: 0; inset: auto; transform: none; position: relative; }
+  body.home-page #home .hero-copy h1 {
+    display: flex; align-items: baseline; gap: 12px; margin-block: 12px 16px;
+    line-height: 1.1; font-size: 54px;
+  }
+  body.home-page #home .hero-copy .title-small { font-size: 34px; margin: 0; }
+  body.home-page #home .hero-copy h1::after, body.home-page #home .vertical-note { display: none; }
+  body.home-page #home .hero-verse { margin: 0; font-size: 15px; }
+  body.home-page #home .hero-actions { margin-top: 16px; }
+  body.home-page #home .hero-secondary-actions { margin-top: 0; }
+}
 
 /* Keep the painted stage in a grid cell of its own at every width. */
 .home-page #videos .section-heading {
@@ -277,7 +300,7 @@ html[data-theme="dark"] .home-page :is(.spring-branch, .mobile-peach-branch) { f
 .home-page #videos .section-heading > p { grid-area: 2 / 1; }
 .home-page #articles { padding-block-end: clamp(24px,3vw,44px); }
 .home-page #videos { padding-block-start: clamp(22px,3vw,42px); }
-@media (max-width:999px) {
+@media (min-width:701px) and (max-width:999px) {
   .home-page #videos .section-heading > div { align-self: end; }
   .home-page #videos .section-heading > p { align-self: start; }
 }

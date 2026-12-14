@@ -3861,18 +3861,6 @@ body:has(.fortune-dialog[open]) {
     grid-row: auto;
   }
 
-  .kurumi-art-card {
-    height: 230px;
-  }
-
-  .kurumi-art-card:nth-child(1) {
-    height: 250px;
-  }
-
-  .kurumi-art-card:nth-child(2),
-  .kurumi-art-card:nth-child(5) {
-    height: 480px;
-  }
 }
 /* ===== Responsive readability repair v2 ===== */
 @media (max-width: 840px) {
@@ -4087,18 +4075,6 @@ body:has(.fortune-dialog[open]) {
     gap: 12px !important;
   }
 
-  .kurumi-art-card {
-    height: 220px !important;
-  }
-
-  .kurumi-art-card:nth-child(1) {
-    height: 240px !important;
-  }
-
-  .kurumi-art-card:nth-child(2),
-  .kurumi-art-card:nth-child(5) {
-    height: 420px !important;
-  }
 }
 
 body.home-page :where(.article-card, .home-video-card, .achievement-section, .links-section) :where(h2, h3, strong) {
