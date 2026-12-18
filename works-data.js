@@ -21,6 +21,21 @@
         coverSrcset: "./assets/works/atlas-cover-640.webp 640w, ./assets/works/atlas-cover-1280.webp 1280w",
       },
       {
+        id: "quantumlab",
+        title: "QuantumLab 量子实验室",
+        goal: "从亲手调一次参数开始，看看公式里的量怎样改变实验结果。",
+        highlights: ["21 个交互实验与双语推导", "自定义势场、参数扫描与 Python 复算"],
+        approach: "在浏览器里求解波函数，用 WebGL 绘制氢原子轨道。实验记录保存在本机，可以导出数据和复算代码。",
+        category: "H5 与网页作品",
+        description: "让粒子逐个穿过双缝，看条纹慢慢浮现。也可以旋转氢原子轨道，或从零搭一条量子线路。",
+        tech: ["量子物理", "WebGL", "TypeScript"],
+        date: "2026-12",
+        demo: "./quantumlab/",
+        demoLabel: "进入实验室",
+        cover: "./assets/works/quantumlab-1280.webp",
+        coverSrcset: "./assets/works/quantumlab-640.webp 640w, ./assets/works/quantumlab-1280.webp 1280w",
+      },
+      {
         title: "下一代，来信了",
         goal: "用一封可展开的回信，连接红岩历史与青年视角。",
         highlights: ["信封展开与叙事长卷", "历史与当下交织的阅读顺序"],
@@ -77,6 +92,11 @@
       },
     ],
     logs: [
+      {
+        date: "2026-12-18",
+        title: "QuantumLab 量子物理虚拟实验室上线",
+        description: "从双缝干涉到量子计算，打开网页就能做实验、读推导、保存结果。",
+      },
       {
         date: "2026-09-23",
         title: "永劫无间征神图鉴加入作品卷宗",

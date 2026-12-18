@@ -9,7 +9,7 @@ createRequire(import.meta.url)('./build-page-styles.cjs').buildPageStyles({ chec
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.resolve(root, process.env.SEO_OUTPUT || (process.env.LHCI_BUILD === '1' ? '.lighthouseci-site' : '_deploy'));
 if (!output.startsWith(root + path.sep)) throw new Error('Output must stay within workspace');
-const runtimeDirectories = ['assets', 'next-generation-letter', 'zhengshen-atlas'];
+const runtimeDirectories = ['assets', 'next-generation-letter', 'zhengshen-atlas', 'quantumlab'];
 const runtimeFile = /\.(html|css|js|webmanifest|xml|txt|ico|svg)$/i;
 const forbidden = new Set(['node_modules', 'sources', 'outputs', 'screenshots', 'docs', 'scripts']);
 const files = [];
@@ -39,7 +39,9 @@ for (const directory of runtimeDirectories) await collect(path.join(root, direct
 
 for (const required of ['index.html', 'pet.html', 'service-worker.js',
   'assets/pet-cottage/room-night-mobile.png', 'assets/pet-cottage/ui/01_interactions/feed.png',
-  'assets/audio/hutao/hutao-feed-01.mp3', 'next-generation-letter/index.html', 'zhengshen-atlas/index.html']) {
+  'assets/audio/hutao/hutao-feed-01.mp3', 'next-generation-letter/index.html', 'zhengshen-atlas/index.html',
+  'quantumlab/index.html', 'quantumlab/LICENSE.txt', 'quantumlab/THIRD_PARTY_NOTICES.txt',
+  'assets/works/quantumlab-640.webp', 'assets/works/quantumlab-1280.webp']) {
   if (!files.includes(required)) throw new Error(`Required runtime file is missing: ${required}`);
 }
 

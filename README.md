@@ -21,6 +21,12 @@ python -m http.server 8000
 详细配置见 [Lighthouse CI 说明](docs/lighthouse-ci.md)，
 初始基线见 [性能基线](docs/lighthouse-baseline-20261019.md)，最新版本核对、修改清单和剩余建议见 [优化结果](docs/lighthouse-optimization-20261019.md)。
 
+## QuantumLab 量子物理虚拟实验室
+
+作品页的“网页”分类链接到 [QuantumLab](./quantumlab/)。子站独立运行，顶部左箭头可返回作品页。计算与工作区记录留在浏览器中。部署时保留 `quantumlab/` 下的资源、Worker 和许可文件。页面使用相对路径，目录 URL 应以斜线结尾。
+
+更新时在 QuantumLab 项目运行 `npm ci`、`npm run build`，然后在博客目录运行 `node scripts/import-quantumlab.mjs "原项目路径/dist"`。脚本加入作品导航标记、规范地址与站点介绍。提交前核对旧哈希资源、作品封面和许可。原始代码与图形遵循 [MIT](quantumlab/LICENSE.txt)，依赖见[第三方许可](quantumlab/THIRD_PARTY_NOTICES.txt)。
+
 ## 《下一代，来信了》子站
 
 作品页 `works.html` 已收录子站，入口为 `next-generation-letter/`。子站使用独立样式与脚本，顶部“返回作品”链接回到博客。整个博客作为静态文件部署时，保留这个目录即可，无需额外服务。

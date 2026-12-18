@@ -16,7 +16,7 @@ SITE.mkdir(parents=True)
 for path in ROOT.iterdir():
     if path.is_file() and (path.suffix in {".html", ".css", ".js", ".webmanifest"} or path.name in {"robots.txt", "sitemap.xml", "rss.xml", ".nojekyll"}):
         shutil.copy2(path, SITE / path.name)
-for name in ("assets", "next-generation-letter", "zhengshen-atlas"):
+for name in ("assets", "next-generation-letter", "zhengshen-atlas", "quantumlab"):
     shutil.copytree(ROOT / name, SITE / name)
 
 # The repository ships WOFF2 fonts only; remove absent legacy fallbacks.
@@ -78,6 +78,7 @@ with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
 with zipfile.ZipFile(archive) as z:
     assert "index.html" in z.namelist()
     assert "next-generation-letter/index.html" in z.namelist()
+    assert "quantumlab/index.html" in z.namelist()
     assert z.testzip() is None
 
 report = {
@@ -105,6 +106,7 @@ report = {
 https://joestarzhang.cn/
 https://joestarzhang.cn/works.html
 https://joestarzhang.cn/next-generation-letter/
+https://joestarzhang.cn/quantumlab/
 
 已包含后台页面、公开 Supabase 配置、博客素材和子站运行资源。
 文章、登录、评论等服务仍连接原 Supabase 项目；部署包不迁移数据库。
